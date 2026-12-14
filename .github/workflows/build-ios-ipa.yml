@@ -25,16 +25,28 @@ jobs:
         run: |
           npx cap add ios
           npx cap sync ios
+          cd ios/App && pod install
 
       - name: Configure iOS GPS permission for live prayer times
         run: |
           PLIST="ios/App/App/Info.plist"
-          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'Noor uses your location to calculate accurate local prayer times.'" "$PLIST" ||           /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription 'Noor uses your location to calculate accurate local prayer times.'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'Noor uses your location to calculate accurate local prayer times.'" "$PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription 'Noor uses your location to calculate accurate local prayer times.'" "$PLIST"
 
       - name: Build unsigned iOS app (.app)
         run: |
           cd ios/App
-          xcodebuild             -project App.xcodeproj             -scheme App             -configuration Release             -sdk iphoneos             -derivedDataPath build             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""             build
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
 
       - name: Package Noor-Ibadah.ipa
         run: |
