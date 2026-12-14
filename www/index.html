@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Noor Ibadah" />
+  <meta name="theme-color" content="#FAF8F3" id="meta-theme-color" />
+  <link
+    rel="apple-touch-icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064E3B'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Cpath d='M104 42a48 48 0 1 0 34 82 39 39 0 1 1-34-82z' fill='%23FAF8F3'/%3E%3Cpath d='M124 48l3.5 9.5L137 61l-9.5 3.5L124 74l-3.5-9.5L111 61l9.5-3.5z' fill='%23FBBF24'/%3E%3C/svg%3E"
+  />
+  <title>Noor — Daily Ibadah &amp; Prayer Times</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #FAF8F3;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3F1EB;
+      --border-soft: #E5E1D6;
+      --text-primary: #14211D;
+      --text-secondary: #4D5F59;
+      --text-muted: #788882;
+      --nav-bg: rgba(255, 255, 255, 0.93);
+      --gold: #C8963E;
+    }
+    html.dark {
+      --bg-page: #091310;
+      --bg-card: #10201C;
+      --bg-subtle: #172B25;
+      --border-soft: #233D36;
+      --text-primary: #F2F6F4;
+      --text-secondary: #A7B9B3;
+      --text-muted: #718A82;
+      --nav-bg: rgba(16, 32, 28, 0.94);
+      --gold: #FBBF24;
+    }
+    html {
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      overscroll-behavior-y: none;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    header, nav, button, .surface-card h2, .surface-card h3, .surface-card h4 {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, select, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .top-header {
+      background-color: var(--nav-bg);
+      border-bottom: 1px solid var(--border-soft);
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+      padding-bottom: 0.7rem;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .font-arabic {
+      font-family: 'Amiri', Georgia, serif;
+    }
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+    }
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+    .text-main { color: var(--text-primary); }
+    .text-sub { color: var(--text-secondary); }
+    .text-dim { color: var(--text-muted); }
+    .border-soft { border-color: var(--border-soft); }
+
+    button, select, input {
+      touch-action: manipulation;
+    }
+    .tap-btn {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .tap-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .bottom-nav {
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--border-soft);
+      padding-top: 0.35rem;
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 -4px 20px -10px rgba(0, 0, 0, 0.08);
+    }
+    @keyframes tabEnter {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes panelSlideDown {
+      0% { opacity: 0; transform: translateY(-6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes navPop {
+      0% { transform: scale(0.88); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .tab-animate {
+      animation: tabEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .panel-animate {
+      animation: panelSlideDown 0.22s ease-out both;
+    }
+    .nav-item-active svg {
+      animation: navPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Islamic Hero Card & Geometric Animations */
+    .islamic-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #043927 0%, #065F46 52%, #0A7B5C 100%);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+    }
+    .islamic-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.09;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23FBBF24' stroke-width='1'%3E%3Cpolygon points='32,4 40,24 60,32 40,40 32,60 24,40 4,32 24,24'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 64px 64px;
+      animation: patternDrift 36s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes patternDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 64px 64px; }
+    }
+    @keyframes moonGlow {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.45)); transform: translateY(0px); }
+      50% { filter: drop-shadow(0 0 11px rgba(251, 191, 36, 0.85)); transform: translateY(-2px); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes slowSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes tasbeehRipple {
+      0% { transform: scale(0.92); opacity: 0.65; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .anim-moon { animation: moonGlow 5s ease-in-out infinite; }
+    .anim-star-1 { animation: twinkle 3.2s ease-in-out infinite; transform-origin: center; }
+    .anim-star-2 { animation: twinkle 4.4s ease-in-out infinite 1.1s; transform-origin: center; }
+    .anim-star-3 { animation: twinkle 3.8s ease-in-out infinite 0.5s; transform-origin: center; }
+    .anim-ring-spin { animation: slowSpin 42s linear infinite; transform-origin: center; }
+    .ripple-active { animation: tasbeehRipple 0.55s ease-out forwards; }
+
+    .ring-progress {
+      transition: stroke-dashoffset 0.4s ease;
+    }
+    .tasbeeh-orb {
+      background: radial-gradient(circle at 30% 25%, #10B981 0%, #059669 48%, #043927 100%);
+      box-shadow: 0 14px 30px -8px rgba(4, 57, 39, 0.5), inset 0 1px 2px rgba(251, 191, 36, 0.35);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+    }
+    .tasbeeh-orb:active {
+      transform: scale(0.94);
+    }
+    .next-prayer-card {
+      border-color: rgba(217, 119, 6, 0.55) !important;
+      box-shadow: 0 4px 16px -6px rgba(217, 119, 6, 0.22);
+    }
+    /* Toggle switch */
+    .switch-track {
+      width: 42px;
+      height: 24px;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+    }
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    /* RTL refinements for Arabic & Urdu */
+    [dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+    [dir="rtl"] .switch-thumb.translate-x-4 { transform: translateX(-1rem); }
+    [dir="rtl"] .text-left { text-align: right; }
+    [dir="rtl"] .hero-crescent { right: auto; left: 0.75rem; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- ==================== STICKY iOS FROSTED HEADER ==================== -->
+  <header class="top-header sticky top-0 z-30">
+    <div class="max-w-xl mx-auto px-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl islamic-hero flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5 anim-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14.5 4.5a7.5 7.5 0 1 0 5 13 6.2 6.2 0 1 1-5-13z" fill="#FAF8F3" />
+            <path d="M17.5 5.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#FBBF24" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-main leading-tight" data-i18n="app_name">Noor</h1>
+          <p class="text-[11px] font-medium text-dim leading-tight" data-i18n="greeting">Assalamu Alaikum</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <span
+          id="streak-pill"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/90"
+          title="Consecutive days with all 5 prayers recorded"
+        >
+          <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2c.7 3.2-1.2 5.3-2.5 7-.9 1.2-1.5 2.4-1.5 4a4 4 0 008 0c0-2.6-1.7-4.7-2.2-6.6-.4 1.3-1.2 2.1-2 2.4.8-2.2.8-4.7.2-6.8z" />
+          </svg>
+          <span id="streak-count-text">0d streak</span>
+        </span>
+
+        <select
+          id="header-lang-select"
+          aria-label="Select language"
+          class="tap-btn h-9 max-w-[102px] px-2 rounded-xl surface-card text-[11px] font-bold text-main focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"
+        >
+          <option value="en">EN</option>
+          <option value="ar">العربية</option>
+          <option value="ur">اردو</option>
+          <option value="id">Indonesia</option>
+          <option value="tr">Türkçe</option>
+          <option value="bn">বাংলা</option>
+          <option value="ms">Melayu</option>
+          <option value="fr">Français</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          aria-label="Toggle dark mode"
+          class="tap-btn w-9 h-9 rounded-xl surface-card inline-flex items-center justify-center text-sub hover:text-emerald-600"
+        >
+          <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-xl mx-auto px-4 pt-3.5 pb-6">
+    <!-- Auto-Backup Reminder Banner -->
+    <section
+      id="auto-backup-banner"
+      class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 mb-3.5 shadow-sm"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex-1 min-w-[170px]">
+          <div class="text-xs font-bold text-amber-900" data-i18n="backup_due_title">Time to save your backup</div>
+          <p id="auto-backup-banner-text" class="text-xs text-amber-800 mt-0.5">
+            Save a fresh copy of your Ibadah logs to Files / iCloud.
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="banner-save-backup-btn" type="button" data-i18n="save_now" class="tap-btn px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Save Now</button>
+          <button id="banner-dismiss-btn" type="button" data-i18n="later" class="tap-btn px-2 py-1.5 rounded-lg text-xs font-medium text-amber-800">Later</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shared Date Switcher (locked to Today & past) -->
+    <section id="shared-date-bar" class="surface-card rounded-2xl p-3 mb-3.5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="gregorian-label" class="text-sm font-bold text-main truncate"></div>
+          <div id="hijri-label" class="text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-0.5 truncate"></div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="prev-day-btn" type="button" aria-label="Previous day" class="tap-btn h-8 w-8 inline-flex items-center justify-center rounded-xl surface-subtle text-main">
+            <svg class="w-4 h-4 rtl-flip" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <input id="date-picker" type="date" aria-label="Select date" class="h-8 px-2 text-xs font-semibold rounded-xl surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <button id="next-day-btn" type="button" aria-label="Next day" class="tap-btn h-8 w-8 inline-flex items-center justify-center rounded-xl surface-subtle text-main">
+            <svg class="w-4 h-4 rtl-flip" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <button id="today-btn" type="button" data-i18n="today" class="tap-btn h-8 px-2.5 text-xs font-semibold rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 border border-emerald-600/20">Today</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: SALAH ==================== -->
+    <main id="view-salah">
+      <!-- Animated Islamic Hero Card with Live Next Prayer Countdown -->
+      <section class="islamic-hero rounded-3xl p-5 text-white shadow-lg mb-4">
+        <div class="islamic-pattern"></div>
+
+        <!-- Subtle Animated Crescent & Stars Decoration -->
+        <svg class="hero-crescent absolute top-3 right-3 w-16 h-16 opacity-30 pointer-events-none" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <g class="anim-moon">
+            <path d="M52 16a20 20 0 1 0 14 34 16 16 0 1 1-14-34z" fill="#FBBF24" />
+          </g>
+          <circle class="anim-star-1" cx="22" cy="20" r="1.8" fill="#FDE68A" />
+          <circle class="anim-star-2" cx="62" cy="18" r="1.5" fill="#FDE68A" />
+          <circle class="anim-star-3" cx="34" cy="11" r="1.2" fill="#FDE68A" />
+        </svg>
+
+        <div class="relative z-10">
+          <!-- Bismillah Calligraphy + Location/Fiqh Pill -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-arabic text-base sm:text-lg text-amber-200 tracking-wide">
+              بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+            </span>
+            <button
+              id="open-location-drawer-btn"
+              type="button"
+              class="tap-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/20 border border-amber-300/30 text-[11px] font-semibold text-amber-100 backdrop-blur-sm"
+            >
+              <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                <circle cx="12" cy="11" r="3" />
+              </svg>
+              <span id="hero-location-label">Doha · Shafi'i</span>
+            </button>
+          </div>
+
+          <!-- Main Row: Live Next Prayer + Progress Ring -->
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
+                <span id="next-prayer-kicker">Live Prayer Times</span>
+              </div>
+              <h2 id="next-prayer-headline" class="text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight truncate">
+                Loading Adhan times…
+              </h2>
+              <p id="next-prayer-countdown" class="text-xs text-amber-200 font-semibold mt-1">
+                Fetching schedule for your location
+              </p>
+
+              <!-- Daily Status Pills -->
+              <div class="flex flex-wrap items-center gap-2 mt-3.5 text-[11px]">
+                <div class="bg-white/12 rounded-xl px-2.5 py-1 backdrop-blur-sm border border-white/10">
+                  <span class="text-emerald-200" data-i18n="hero_ontime">On Time</span>
+                  <span id="hero-ontime" class="font-bold ml-1 text-white">0</span>
+                </div>
+                <div class="bg-white/12 rounded-xl px-2.5 py-1 backdrop-blur-sm border border-white/10">
+                  <span class="text-emerald-200" data-i18n="hero_congregation">Congregation</span>
+                  <span id="hero-jamat" class="font-bold ml-1 text-white">0</span>
+                </div>
+                <div class="bg-white/12 rounded-xl px-2.5 py-1 backdrop-blur-sm border border-white/10">
+                  <span class="text-emerald-200" data-i18n="hero_qada">Qada</span>
+                  <span id="hero-qaza" class="font-bold ml-1 text-white">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Circular SVG Progress Ring -->
+            <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6.5" />
+                <circle
+                  id="salah-ring-circle"
+                  class="ring-progress"
+                  cx="40"
+                  cy="40"
+                  r="32"
+                  fill="none"
+                  stroke="#FBBF24"
+                  stroke-width="6.5"
+                  stroke-linecap="round"
+                  stroke-dasharray="201.06"
+                  stroke-dashoffset="201.06"
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="salah-ring-text" class="text-lg font-extrabold leading-none">0/5</span>
+                <span class="text-[10px] text-emerald-200 mt-0.5" data-i18n="prayers_word">prayers</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible Quick Location & Fiqh Panel -->
+      <section id="location-fiqh-panel" class="hidden panel-animate surface-card rounded-2xl p-4 mb-4 shadow-sm border-amber-400/50">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <span data-i18n="loc_panel_title">Prayer Times Location &amp; Fiqh</span>
+          </h3>
+          <button id="close-location-drawer-btn" type="button" data-i18n="close" class="text-xs font-semibold text-dim hover:text-main">Close</button>
+        </div>
+
+        <button
+          id="use-gps-btn"
+          type="button"
+          class="tap-btn w-full py-2.5 px-3 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 shadow-sm inline-flex items-center justify-center gap-1.5 mb-3"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span data-i18n="use_gps">Use My Current Location (GPS)</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2 mb-2.5">
+          <label class="block">
+            <span class="text-[11px] font-medium text-dim" data-i18n="city">City</span>
+            <input
+              id="loc-city-input"
+              type="text"
+              placeholder="e.g. Doha, London"
+              class="mt-1 w-full h-9 px-2.5 text-xs font-semibold rounded-xl surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+          </label>
+          <label class="block">
+            <span class="text-[11px] font-medium text-dim" data-i18n="country">Country</span>
+            <input
+              id="loc-country-input"
+              type="text"
+              placeholder="e.g. Qatar, UK"
+              class="mt-1 w-full h-9 px-2.5 text-xs font-semibold rounded-xl surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <label class="block">
+            <span class="text-[11px] font-medium text-dim" data-i18n="fiqh_asr">Fiqh (Asr Time)</span>
+            <select
+              id="loc-fiqh-select"
+              class="mt-1 w-full h-9 px-2 text-xs font-semibold rounded-xl surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            >
+              <option value="0">Shafi'i / Maliki / Hanbali</option>
+              <option value="1">Hanafi</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-[11px] font-medium text-dim" data-i18n="calc_method">Calculation Method</span>
+            <select
+              id="loc-method-select"
+              class="mt-1 w-full h-9 px-2 text-xs font-semibold rounded-xl surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            >
+              <option value="10">Qatar</option>
+              <option value="4">Umm Al-Qura (Makkah)</option>
+              <option value="3">Muslim World League</option>
+              <option value="1">Karachi (South Asia)</option>
+              <option value="2">ISNA (North America)</option>
+              <option value="5">Egyptian Authority</option>
+              <option value="16">Dubai (UAE)</option>
+              <option value="9">Kuwait</option>
+              <option value="13">Diyanet (Turkey)</option>
+              <option value="17">JAKIM (Malaysia)</option>
+              <option value="20">Kemenag (Indonesia)</option>
+              <option value="15">Moonsighting Committee</option>
+              <option value="0">Jafari (Shia Ithna-Ashari)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span id="loc-status-msg" class="text-[11px] text-dim"></span>
+          <button
+            id="save-loc-fiqh-btn"
+            type="button"
+            class="tap-btn px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800"
+          >
+            <span data-i18n="update_times">Update Prayer Times</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Five Daily Prayers List -->
+      <section aria-label="Five daily prayers" class="space-y-2.5 mb-4">
+        <div class="flex items-center justify-between px-0.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-dim" data-i18n="five_prayers">Five Daily Prayers</h3>
+          <span id="salah-past-qaza-pill" class="hidden text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+            0 missed prayers made up
+          </span>
+        </div>
+        <div id="prayer-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Subtle Quick Footer -->
+      <div class="flex items-center justify-between pt-2 px-0.5">
+        <div class="flex items-center gap-2">
+          <button id="clear-salah-day-btn" type="button" class="text-xs font-medium text-dim hover:text-rose-600 px-2 py-1 rounded-lg">
+            <span data-i18n="clear_day">Clear this day</span>
+          </button>
+          <div id="clear-salah-confirm" class="hidden items-center gap-2 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg">
+            <span class="text-xs text-rose-700 font-medium" data-i18n="clear_prayers_q">Clear prayers?</span>
+            <button id="confirm-clear-salah-btn" type="button" data-i18n="yes" class="text-xs font-semibold text-white bg-rose-600 px-2 py-0.5 rounded">Yes</button>
+            <button id="cancel-clear-salah-btn" type="button" data-i18n="cancel" class="text-xs font-medium text-slate-600 px-1.5 py-0.5 rounded">Cancel</button>
+          </div>
+        </div>
+        <span id="save-indicator" class="text-[11px] text-dim" data-i18n="saved_device">Saved on device</span>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 2: DHIKR / DAROOD ==================== -->
+    <main id="view-dhikr" class="hidden">
+      <section class="surface-card rounded-3xl p-5 shadow-sm mb-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-dim" data-i18n="darood_title">Darood-e-Pak</span>
+            <div class="font-arabic text-base text-emerald-700 dark:text-emerald-400 font-bold leading-snug">
+              اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ
+            </div>
+          </div>
+          <span
+            id="darood-pct-badge"
+            class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 border border-emerald-600/20 shrink-0"
+          >
+            0% of goal
+          </span>
+        </div>
+
+        <!-- Editable Count Display -->
+        <div id="darood-display-row" class="flex items-center justify-between gap-2">
+          <div class="flex items-baseline gap-2">
+            <button
+              id="darood-today-count"
+              type="button"
+              aria-label="Edit today's Darood count"
+              class="text-4xl sm:text-5xl font-extrabold tracking-tight text-main hover:text-emerald-600 transition-colors text-left"
+            >0</button>
+            <span id="darood-goal-label" class="text-sm font-medium text-dim">/ 2,000</span>
+          </div>
+          <button id="darood-edit-btn" type="button" data-i18n="edit" class="tap-btn px-3 py-1.5 rounded-xl surface-subtle text-xs font-semibold text-sub hover:text-main">
+            Edit
+          </button>
+        </div>
+
+        <div id="darood-edit-row" class="hidden items-center gap-2 mt-1">
+          <input
+            id="darood-edit-input"
+            type="number"
+            min="0"
+            inputmode="numeric"
+            aria-label="Set exact Darood count"
+            class="flex-1 h-11 px-3 text-lg font-bold rounded-xl border border-emerald-500 surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          />
+          <button id="darood-edit-save-btn" type="button" data-i18n="save" class="tap-btn h-11 px-4 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Save</button>
+          <button id="darood-edit-cancel-btn" type="button" data-i18n="cancel" class="tap-btn h-11 px-3 rounded-xl surface-subtle text-sub text-xs font-semibold">Cancel</button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 rounded-full overflow-hidden surface-subtle mt-4 border-0">
+          <div id="darood-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Animated Tactile Tasbeeh Orb with Rotating Bead Ring & Ripple -->
+        <div class="relative flex flex-col items-center justify-center my-6">
+          <div class="relative w-36 h-36 flex items-center justify-center">
+            <!-- Rotating golden bead halo -->
+            <svg class="absolute inset-0 w-36 h-36 anim-ring-spin pointer-events-none opacity-60" viewBox="0 0 144 144" fill="none" aria-hidden="true">
+              <circle cx="72" cy="72" r="64" stroke="#C8963E" stroke-width="1" stroke-dasharray="2 10" />
+              <circle cx="72" cy="8" r="3" fill="#C8963E" />
+              <circle cx="136" cy="72" r="3" fill="#C8963E" />
+              <circle cx="72" cy="136" r="3" fill="#C8963E" />
+              <circle cx="8" cy="72" r="3" fill="#C8963E" />
+            </svg>
+            <!-- Pulse ripple ring -->
+            <div id="tasbeeh-ripple" class="absolute w-28 h-28 rounded-full border-2 border-amber-400 opacity-0 pointer-events-none"></div>
+            <button
+              id="tasbeeh-orb-btn"
+              type="button"
+              data-darood-add="1"
+              class="tasbeeh-orb relative z-10 w-28 h-28 rounded-full text-white flex flex-col items-center justify-center select-none focus:outline-none focus:ring-4 focus:ring-amber-400/40"
+            >
+              <span class="text-2xl font-extrabold leading-none">+1</span>
+              <span class="text-[11px] font-medium text-amber-200 mt-1" data-i18n="tap_tasbeeh">Tap Tasbeeh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Increment Pills -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-darood-add="33" class="tap-btn py-2.5 rounded-xl surface-subtle text-main font-semibold text-sm hover:border-emerald-500">+33</button>
+          <button type="button" data-darood-add="100" class="tap-btn py-2.5 rounded-xl surface-subtle text-main font-semibold text-sm hover:border-emerald-500">+100</button>
+          <button id="darood-per-prayer-btn" type="button" data-darood-add="400" class="tap-btn py-2.5 rounded-xl bg-emerald-700 text-white font-semibold text-sm shadow-sm hover:bg-emerald-800">+400</button>
+        </div>
+        <p id="darood-prayer-hint" class="text-[11px] text-dim mt-2 text-center">
+          +400 equals 1 prayer's share of your 2,000 daily goal.
+        </p>
+
+        <!-- Custom Add + Undo -->
+        <div class="flex items-center gap-2 mt-4 pt-4 border-t border-soft">
+          <input
+            id="darood-custom-input"
+            type="number"
+            min="1"
+            inputmode="numeric"
+            placeholder="Custom count…" data-i18n-placeholder="custom_count_ph"
+            aria-label="Custom Darood amount"
+            class="flex-1 min-w-0 h-10 px-3 text-sm rounded-xl surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          />
+          <button id="darood-custom-add-btn" type="button" data-i18n="add" class="tap-btn h-10 px-4 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Add</button>
+          <button id="darood-undo-btn" type="button" data-i18n="undo" class="tap-btn h-10 px-3 rounded-xl surface-subtle text-sub text-xs font-semibold">Undo</button>
+        </div>
+      </section>
+
+      <!-- 4 Live Stat Cards -->
+      <section class="grid grid-cols-2 gap-3 mb-4">
+        <div class="surface-card rounded-2xl p-3.5 shadow-sm">
+          <div class="text-xs font-medium text-dim" data-i18n="remaining_today">Remaining Today</div>
+          <div id="darood-remaining-day" class="text-2xl font-bold text-amber-600 mt-1">2,000</div>
+        </div>
+        <div class="surface-card rounded-2xl p-3.5 shadow-sm">
+          <div class="text-xs font-medium text-dim" data-i18n="extra_today">Extra Today</div>
+          <div id="darood-extra-day" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="surface-card rounded-2xl p-3.5 shadow-sm">
+          <div id="darood-week-card-title" class="text-xs font-medium text-dim">This Week</div>
+          <div id="darood-week-total" class="text-2xl font-bold text-main mt-1">0</div>
+          <div id="darood-week-remaining" class="text-[11px] text-dim mt-0.5">14,000 left</div>
+        </div>
+        <div class="surface-card rounded-2xl p-3.5 shadow-sm">
+          <div id="darood-month-card-title" class="text-xs font-medium text-dim">This Month</div>
+          <div id="darood-month-total" class="text-2xl font-bold text-teal-600 dark:text-teal-400 mt-1">0</div>
+          <div id="darood-month-target" class="text-[11px] text-dim mt-0.5">0% of 60,000</div>
+        </div>
+      </section>
+
+      <div class="flex items-center justify-between pt-1 px-0.5">
+        <div class="flex items-center gap-2">
+          <button id="clear-darood-btn" type="button" data-i18n="reset_today" class="text-xs font-medium text-dim hover:text-rose-600 px-2 py-1 rounded-lg">Reset today's count</button>
+          <div id="clear-darood-confirm" class="hidden items-center gap-2 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg">
+            <span class="text-xs text-rose-700 font-medium" data-i18n="reset_to_0">Reset to 0?</span>
+            <button id="confirm-clear-darood-btn" type="button" data-i18n="yes" class="text-xs font-semibold text-white bg-rose-600 px-2 py-0.5 rounded">Yes</button>
+            <button id="cancel-clear-darood-btn" type="button" data-i18n="cancel" class="text-xs font-medium text-slate-600 px-1.5 py-0.5 rounded">Cancel</button>
+          </div>
+        </div>
+        <button id="open-goal-from-dhikr-btn" type="button" data-i18n="change_goal" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Change goal</button>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 3: INSIGHTS ==================== -->
+    <main id="view-insights" class="hidden">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl surface-subtle mb-4">
+        <button id="insights-tab-salah" type="button" data-i18n="salah_insights" class="tap-btn py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-sm">Salah Insights</button>
+        <button id="insights-tab-dhikr" type="button" data-i18n="dhikr_insights" class="tap-btn py-2 rounded-xl text-xs font-semibold text-sub">Dhikr Insights</button>
+      </div>
+
+      <!-- Salah Insights -->
+      <section id="insights-salah-panel">
+        <div class="surface-card rounded-2xl p-4 shadow-sm mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-dim" data-i18n="salah_summary">Salah Summary</h2>
+              <div id="namaz-breakdown-label" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mt-0.5"></div>
+            </div>
+            <div class="inline-flex rounded-xl surface-subtle p-0.5 text-xs font-semibold">
+              <button id="namaz-mode-day-btn" type="button" data-i18n="day" class="px-2.5 py-1 rounded-lg text-sub">Day</button>
+              <button id="namaz-mode-week-btn" type="button" data-i18n="week" class="px-2.5 py-1 rounded-lg text-sub">Week</button>
+              <button id="namaz-mode-month-btn" type="button" data-i18n="month_year" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white shadow-sm">Month/Year</button>
+            </div>
+          </div>
+
+          <div id="namaz-period-nav" class="hidden flex flex-wrap items-center justify-between gap-2 surface-subtle rounded-xl px-2.5 py-2 mb-3">
+            <button id="namaz-period-prev-btn" type="button" class="tap-btn h-8 px-2.5 rounded-lg surface-card text-xs font-semibold text-main">&lsaquo; Prev</button>
+            <input id="namaz-period-picker" type="date" aria-label="Pick day or week for Salah summary" class="h-8 px-2 text-xs font-semibold rounded-lg surface-card text-main focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button id="namaz-period-next-btn" type="button" class="tap-btn h-8 px-2.5 rounded-lg surface-card text-xs font-semibold text-main">Next &rsaquo;</button>
+          </div>
+
+          <div id="namaz-monthyear-controls" class="mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-medium text-dim">Year(s):</span>
+                <button id="namaz-prev-year-btn" type="button" aria-label="Add previous year" class="tap-btn h-7 w-7 rounded-lg surface-subtle text-xs font-bold text-main">&lsaquo;</button>
+                <div id="namaz-year-pills" class="flex flex-wrap items-center gap-1"></div>
+                <button id="namaz-next-year-btn" type="button" aria-label="Add next year" class="tap-btn h-7 w-7 rounded-lg surface-subtle text-xs font-bold text-main">&rsaquo;</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="namaz-filter-this-month-btn" type="button" class="tap-btn px-2 py-1 text-[11px] font-semibold rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-300">This Month</button>
+                <button id="namaz-filter-all-months-btn" type="button" class="tap-btn px-2 py-1 text-[11px] font-semibold rounded-lg surface-subtle text-sub">All 12</button>
+              </div>
+            </div>
+            <div id="namaz-month-pills" class="grid grid-cols-6 gap-1"></div>
+          </div>
+
+          <div class="relative h-52 w-full mb-4">
+            <canvas id="salah-chart"></canvas>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-soft text-[11px] font-semibold uppercase tracking-wider text-dim">
+                  <th class="py-2 pr-2" data-i18n="col_prayer">Prayer</th>
+                  <th class="py-2 px-1.5 text-center text-emerald-600" data-i18n="hero_ontime">On Time</th>
+                  <th class="py-2 px-1.5 text-center text-teal-600" data-i18n="col_jamaah">Jama'ah</th>
+                  <th class="py-2 px-1.5 text-center text-amber-600" data-i18n="hero_qada">Qada</th>
+                  <th id="th-pqaza" class="py-2 pl-1.5 text-center text-indigo-500" data-i18n="col_madeup">Made Up</th>
+                </tr>
+              </thead>
+              <tbody id="salah-summary-body" class="divide-y border-soft text-sm"></tbody>
+              <tfoot id="salah-summary-foot" class="border-t-2 border-soft text-sm font-bold"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dhikr Insights -->
+      <section id="insights-dhikr-panel" class="hidden">
+        <div class="surface-card rounded-2xl p-4 shadow-sm mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-dim" data-i18n="darood_summary">Darood Summary</h2>
+              <div id="darood-summary-subtitle" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mt-0.5"></div>
+            </div>
+            <div class="inline-flex rounded-xl surface-subtle p-0.5 text-xs font-semibold">
+              <button id="darood-scope-days-btn" type="button" data-i18n="days" class="px-2 py-1 rounded-lg text-sub">Days</button>
+              <button id="darood-scope-weeks-btn" type="button" data-i18n="weeks" class="px-2 py-1 rounded-lg text-sub">Weeks</button>
+              <button id="darood-scope-months-btn" type="button" data-i18n="months" class="px-2 py-1 rounded-lg bg-emerald-700 text-white shadow-sm">Months</button>
+              <button id="darood-scope-years-btn" type="button" data-i18n="years" class="px-2 py-1 rounded-lg text-sub">Years</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div id="darood-period-nav" class="hidden flex flex-wrap items-center gap-1.5">
+              <button id="darood-period-prev-btn" type="button" class="tap-btn h-8 px-2.5 rounded-lg surface-subtle text-xs font-semibold text-main">&lsaquo; Prev</button>
+              <input id="darood-period-picker" type="date" aria-label="Pick day or week for Darood summary" class="h-8 px-2 text-xs font-semibold rounded-lg surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <button id="darood-period-next-btn" type="button" class="tap-btn h-8 px-2.5 rounded-lg surface-subtle text-xs font-semibold text-main">Next &rsaquo;</button>
+            </div>
+
+            <div id="darood-year-selector-wrap" class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-medium text-dim">Year(s):</span>
+              <button id="darood-prev-year-btn" type="button" aria-label="Add previous year" class="tap-btn h-7 w-7 rounded-lg surface-subtle text-xs font-bold text-main">&lsaquo;</button>
+              <div id="darood-year-pills" class="flex flex-wrap items-center gap-1"></div>
+              <button id="darood-next-year-btn" type="button" aria-label="Add next year" class="tap-btn h-7 w-7 rounded-lg surface-subtle text-xs font-bold text-main">&rsaquo;</button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="darood-select-current-btn" type="button" class="tap-btn px-2 py-1 text-[11px] font-semibold rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-300">Current</button>
+              <button id="darood-select-all-btn" type="button" class="tap-btn px-2 py-1 text-[11px] font-semibold rounded-lg surface-subtle text-sub">Select All</button>
+            </div>
+          </div>
+
+          <div class="relative h-52 w-full mb-3">
+            <canvas id="dhikr-chart"></canvas>
+          </div>
+
+          <p class="text-[11px] text-dim mb-2" data-i18n="tap_row_hint">Tap any row below to include or exclude it from the total.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr id="darood-summary-head" class="border-b border-soft text-[11px] font-semibold uppercase tracking-wider text-dim"></tr>
+              </thead>
+              <tbody id="darood-summary-body" class="divide-y border-soft text-sm"></tbody>
+              <tfoot id="darood-summary-foot" class="border-t-2 border-soft text-sm font-bold"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 4: SETTINGS ==================== -->
+    <main id="view-settings" class="hidden space-y-4">
+      <section class="surface-card rounded-2xl p-4 shadow-sm">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-dim mb-3" data-i18n="preferences">Preferences</h2>
+
+        <!-- Language -->
+        <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-soft">
+          <div>
+            <div class="text-sm font-semibold text-main" data-i18n="pref_language">Language</div>
+            <div class="text-xs text-dim" data-i18n="pref_language_sub">Available in 9 global Muslim languages</div>
+          </div>
+          <select id="settings-lang-select" aria-label="App language" class="h-9 px-2.5 text-xs font-semibold rounded-xl surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="en">English</option>
+            <option value="ar">العربية (Arabic)</option>
+            <option value="ur">اردو (Urdu)</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="tr">Türkçe (Turkish)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="ms">Bahasa Melayu</option>
+            <option value="fr">Français (French)</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+          </select>
+        </div>
+
+        <!-- Prayer Times Quick Link -->
+        <div class="flex items-center justify-between gap-3 py-3.5 border-b border-soft">
+          <div>
+            <div class="text-sm font-semibold text-main" data-i18n="pref_prayer_times">Prayer Times &amp; Fiqh</div>
+            <div id="settings-loc-summary" class="text-xs text-dim">Doha, Qatar · Shafi'i / Standard</div>
+          </div>
+          <button
+            id="settings-open-loc-btn"
+            type="button"
+            class="tap-btn h-9 px-3 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold"
+          >
+            <span data-i18n="configure">Configure</span>
+          </button>
+        </div>
+
+        <!-- Daily Darood Goal -->
+        <div class="flex flex-wrap items-center justify-between gap-2 py-3.5 border-b border-soft">
+          <div>
+            <div class="text-sm font-semibold text-main" data-i18n="pref_daily_goal">Daily Darood Goal</div>
+            <div class="text-xs text-dim" data-i18n="pref_daily_goal_sub">Auto-calculates per-prayer &amp; exact monthly goal</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="settings-daily-goal-input" type="number" min="1" inputmode="numeric" aria-label="Daily Darood goal" class="w-24 h-9 px-2.5 text-sm font-semibold rounded-xl surface-subtle text-main text-right focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button id="settings-save-goal-btn" type="button" data-i18n="save" class="tap-btn h-9 px-3 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Save</button>
+          </div>
+        </div>
+
+        <!-- Week Starts On -->
+        <div class="flex items-center justify-between gap-3 py-3.5 border-b border-soft">
+          <div>
+            <div class="text-sm font-semibold text-main" data-i18n="pref_week_start">Week Starts On</div>
+            <div class="text-xs text-dim" data-i18n="pref_week_start_sub">Used across weekly totals &amp; charts</div>
+          </div>
+          <select id="settings-week-start" aria-label="Week starts on" class="h-9 px-2.5 text-xs font-semibold rounded-xl surface-subtle text-main focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="0">Sunday (Sun–Sat)</option>
+            <option value="1">Monday (Mon–Sun)</option>
+          </select>
+        </div>
+
+        <!-- Toggle: Show Excused -->
+        <div class="flex items-center justify-between gap-3 py-3.5 border-b border-soft">
+          <div>
+            <div class="text-sm font-semibold text-main" data-i18n="pref_excused">Show "Excused (Udhr)" Option</div>
+            <div class="text-xs text-dim" data-i18n="pref_excused_sub">For sisters or valid Shar'i exemption (protects streak)</div>
+          </div>
+          <button id="toggle-excused-btn" type="button" role="switch" aria-checked="true" class="switch-track relative inline-flex items-center px-0.5 bg-emerald-600">
+            <span id="toggle-excused-thumb" class="switch-thumb translate-x-4"></span>
+          </button>
+        </div>
+
+        <!-- Toggle: Show Missed Prayer Makeup -->
+        <div class="flex items-center justify-between gap-3 pt-3.5">
+          <div>
+            <div class="text-sm font-semibold text-main" data-i18n="pref_past_qada">Track Made-Up Missed Prayers</div>
+            <div class="text-xs text-dim" data-i18n="pref_past_qada_sub">Shows a "Made up a Qada" toggle on each prayer card</div>
+          </div>
+          <button id="toggle-pqaza-btn" type="button" role="switch" aria-checked="true" class="switch-track relative inline-flex items-center px-0.5 bg-emerald-600">
+            <span id="toggle-pqaza-thumb" class="switch-thumb translate-x-4"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Export & Backup -->
+      <section class="surface-card rounded-2xl p-4 shadow-sm">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-dim mb-3" data-i18n="export_backup">Export &amp; Backup</h2>
+
+        <button
+          id="download-excel-btn"
+          type="button"
+          class="tap-btn w-full py-3 px-4 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 shadow-sm inline-flex items-center justify-center gap-2 mb-3"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          <span data-i18n="download_excel">Download Excel (.xlsx) — Dashboard, Salah &amp; Dhikr</span>
+        </button>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 surface-subtle rounded-xl px-3 py-2.5 mb-3">
+          <div>
+            <div class="text-[11px] font-medium text-dim" data-i18n="auto_backup">Auto-Backup Reminder</div>
+            <div id="last-backup-label" class="text-xs font-semibold text-main mt-0.5">Last backup: Not yet</div>
+          </div>
+          <select id="backup-freq-select" aria-label="Auto-backup reminder frequency" class="h-8 px-2.5 text-xs font-semibold rounded-lg surface-card text-main focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="off">Off</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="download-backup-btn" type="button" data-i18n="save_backup" class="tap-btn py-2.5 px-3 rounded-xl surface-subtle text-main text-xs font-semibold hover:border-emerald-500">Save Backup (.json)</button>
+          <label for="restore-backup-input" data-i18n="restore_backup" class="tap-btn py-2.5 px-3 rounded-xl surface-subtle text-main text-xs font-semibold hover:border-emerald-500 text-center cursor-pointer">Restore Backup</label>
+          <input id="restore-backup-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <p id="backup-status-msg" class="hidden text-xs font-medium mt-3 px-3 py-2 rounded-xl"></p>
+      </section>
+
+      <!-- Install on Phone Guide -->
+      <section class="surface-card rounded-2xl p-4 shadow-sm">
+        <button id="toggle-install-guide-btn" type="button" class="w-full flex items-center justify-between text-left">
+          <div>
+            <div class="text-sm font-semibold text-main" data-i18n="install_title">Install Noor on Your Phone</div>
+            <div class="text-xs text-dim" data-i18n="install_sub">Works full-screen on iPhone &amp; Android</div>
+          </div>
+          <svg id="install-guide-chevron" class="w-4 h-4 text-dim transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="install-guide-body" class="hidden mt-3 pt-3 border-t border-soft text-xs text-sub space-y-2">
+          <p><strong class="text-main">iPhone (Safari):</strong> Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> &rarr; turn on <strong>Open as Web App</strong> &rarr; <strong>Add</strong>.</p>
+          <p><strong class="text-main">Android (Chrome):</strong> Tap the <strong>Menu (⋮)</strong> &rarr; <strong>Add to Home screen</strong> &rarr; <strong>Install</strong>.</p>
+          <p class="text-[11px] text-dim">All your Ibadah logs stay private and saved directly on your device.</p>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav aria-label="Primary navigation" class="bottom-nav fixed bottom-0 inset-x-0 backdrop-blur-md z-30">
+    <div class="max-w-xl mx-auto px-2 pt-2 grid grid-cols-4 gap-1">
+      <button id="nav-salah-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-emerald-700 dark:text-emerald-400 font-bold text-[11px]">
+        <!-- Male doing Sajda icon -->
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="18.2" cy="15.8" r="2" fill="currentColor" stroke="none" />
+          <path d="M4.2 18h4.9l-1-4.8c-.2-1 .6-1.9 1.6-1.7l5 1.1c.7.2 1.2.8 1.2 1.5V18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M2.5 20h19" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <span data-i18n="nav_salah">Salah</span>
+      </button>
+
+      <button id="nav-dhikr-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[11px]">
+        <!-- Tasbeeh beads icon -->
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="9.5" r="6.1" stroke-width="1.1" opacity="0.5" />
+          <circle cx="12" cy="3.4" r="1.35" fill="currentColor" stroke="none" />
+          <circle cx="15.6" cy="4.6" r="1.35" fill="currentColor" stroke="none" />
+          <circle cx="17.8" cy="7.7" r="1.35" fill="currentColor" stroke="none" />
+          <circle cx="17.8" cy="11.3" r="1.35" fill="currentColor" stroke="none" />
+          <circle cx="15.6" cy="14.4" r="1.35" fill="currentColor" stroke="none" />
+          <circle cx="8.4" cy="4.6" r="1.35" fill="currentColor" stroke="none" />
+          <circle cx="6.2" cy="7.7" r="1.35" fill="currentColor" stroke="none" />
+          <circle cx="6.2" cy="11.3" r="1.35" fill="currentColor" stroke="none" />
+          <circle cx="8.4" cy="14.4" r="1.35" fill="currentColor" stroke="none" />
+          <rect x="10.8" y="15" width="2.4" height="3.2" rx="1.2" fill="currentColor" stroke="none" />
+          <path d="M12 18.2v3M12 18.2l-1.5 2.7M12 18.2l1.5 2.7" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <span data-i18n="nav_dhikr">Dhikr</span>
+      </button>
+
+      <button id="nav-insights-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[11px]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16v-5m5 5V7m5 9v-8" />
+        </svg>
+        <span data-i18n="nav_insights">Insights</span>
+      </button>
+
+      <button id="nav-settings-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[11px]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317a1.724 1.724 0 013.35 0 1.724 1.724 0 002.573 1.066 1.724 1.724 0 012.37 2.37 1.724 1.724 0 001.065 2.572 1.724 1.724 0 010 3.35 1.724 1.724 0 00-1.066 2.573 1.724 1.724 0 01-2.37 2.37 1.724 1.724 0 00-2.572 1.065 1.724 1.724 0 01-3.35 0 1.724 1.724 0 00-2.573-1.066 1.724 1.724 0 01-2.37-2.37 1.724 1.724 0 00-1.065-2.572 1.724 1.724 0 010-3.35 1.724 1.724 0 001.066-2.573 1.724 1.724 0 012.37-2.37c.996.608 2.296.07 2.572-1.065z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span data-i18n="nav_settings">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY_V3 = 'noor_ibadah_v3';
+    const LEGACY_KEY_V2 = 'ibadah_tracker_v2';
+    const LEGACY_KEY_V1 = 'ibadah_tracker_namaz_v1';
+    const TIMINGS_CACHE_KEY = 'noor_prayer_times_cache_v1';
+
+    const PRAYERS = [
+      { id: 'Fajr', label: 'Fajr', arabic: 'الفجر', timeHint: 'Dawn' },
+      { id: 'Dhuhr', label: 'Dhuhr', arabic: 'الظهر', timeHint: 'Midday' },
+      { id: 'Asr', label: 'Asr', arabic: 'العصر', timeHint: 'Afternoon' },
+      { id: 'Maghrib', label: 'Maghrib', arabic: 'المغرب', timeHint: 'Sunset' },
+      { id: 'Isha', label: 'Isha', arabic: 'العشاء', timeHint: 'Night' }
+    ];
+
+
+    // =========================================================================
+    // 1B. MULTI-LANGUAGE SUPPORT (9 MAJOR GLOBAL MUSLIM LANGUAGES + RTL)
+    // =========================================================================
+    const I18N = {
+      en: {
+        dir: 'ltr', locale: 'en-US',
+        app_name: 'Noor', greeting: 'Assalamu Alaikum', streak: '{n}d streak',
+        today: 'Today', nav_salah: 'Salah', nav_dhikr: 'Dhikr', nav_insights: 'Insights', nav_settings: 'Settings',
+        upcoming_prayer: 'Upcoming Prayer', next_prayer_tomorrow: 'Next Prayer (Tomorrow)', live_prayer_times: 'Live Prayer Times',
+        adhan_in: 'Adhan in {t}', prayers_word: 'prayers',
+        hero_ontime: 'On Time', hero_congregation: 'Congregation', hero_qada: 'Qada',
+        loc_panel_title: 'Prayer Times Location & Fiqh', close: 'Close', use_gps: 'Use My Current Location (GPS)',
+        city: 'City', country: 'Country', fiqh_asr: 'Fiqh (Asr Time)', calc_method: 'Calculation Method', update_times: 'Update Prayer Times',
+        five_prayers: 'Five Daily Prayers', next_badge: 'Next', pending: 'Pending',
+        st_ontime: 'Prayed on Time', st_ontime_sub: 'Ada · أداء',
+        st_jamat: 'In Congregation', st_jamat_sub: "Jama'ah · جماعة",
+        st_qaza: 'Prayed Late', st_qaza_sub: 'Qada · قضاء',
+        st_excused: 'Excused', st_excused_sub: 'Udhr · عذر',
+        badge_ontime: 'Prayed on Time', badge_jamat: 'In Congregation', badge_qaza: 'Prayed Late (Qada)', badge_excused: 'Excused (Udhr)',
+        qada_question: 'Also made up a previously missed {prayer}?',
+        made_up_qada: 'Made up a Qada', made_up_qada_done: '✓ Made up a Qada',
+        missed_made_up_pill: '{n} missed prayer(s) made up',
+        clear_day: 'Clear this day', clear_prayers_q: 'Clear prayers?', yes: 'Yes', cancel: 'Cancel', saved_device: 'Saved on device',
+        darood_title: 'Darood-e-Pak', pct_of_goal: '{n}% of goal', edit: 'Edit', save: 'Save',
+        tap_tasbeeh: 'Tap Tasbeeh', custom_count_ph: 'Custom count…', add: 'Add', undo: 'Undo',
+        prayer_share_hint: '+{p} equals 1 prayer\'s share of your {g} daily goal.',
+        remaining_today: 'Remaining Today', extra_today: 'Extra Today',
+        this_week_sun: 'This Week (Sun–Sat)', this_week_mon: 'This Week (Mon–Sun)',
+        left_of: '{r} left of {g}', weekly_reached: 'Weekly goal reached!',
+        this_month_d: 'This Month ({d}d)', pct_of_val: '{p}% of {v}',
+        reset_today: "Reset today's count", reset_to_0: 'Reset to 0?', change_goal: 'Change goal',
+        salah_insights: 'Salah Insights', dhikr_insights: 'Dhikr Insights', salah_summary: 'Salah Summary', darood_summary: 'Darood Summary',
+        day: 'Day', week: 'Week', month_year: 'Month/Year', days: 'Days', weeks: 'Weeks', months: 'Months', years: 'Years',
+        col_prayer: 'Prayer', col_jamaah: "Jama'ah", col_madeup: 'Made Up', tap_row_hint: 'Tap any row below to include or exclude it from the total.',
+        preferences: 'Preferences', pref_language: 'Language', pref_language_sub: 'Available in 9 global Muslim languages',
+        pref_prayer_times: 'Prayer Times & Fiqh', configure: 'Configure',
+        pref_daily_goal: 'Daily Darood Goal', pref_daily_goal_sub: 'Auto-calculates per-prayer & exact monthly goal',
+        pref_week_start: 'Week Starts On', pref_week_start_sub: 'Used across weekly totals & charts',
+        pref_excused: 'Show "Excused (Udhr)" Option', pref_excused_sub: "For sisters or valid Shar'i exemption (protects streak)",
+        pref_past_qada: 'Track Made-Up Missed Prayers', pref_past_qada_sub: 'Shows a "Made up a Qada" toggle on each prayer card',
+        export_backup: 'Export & Backup', download_excel: 'Download Excel (.xlsx) — Dashboard, Salah & Dhikr',
+        auto_backup: 'Auto-Backup Reminder', last_backup_none: 'Last backup: Not yet', last_backup_at: 'Last backup: {d}',
+        save_backup: 'Save Backup (.json)', restore_backup: 'Restore Backup',
+        backup_due_title: 'Time to save your backup', save_now: 'Save Now', later: 'Later',
+        install_title: 'Install Noor on Your Phone', install_sub: 'Works full-screen on iPhone & Android',
+        fiqh_shafii: "Shafi'i", fiqh_hanafi: 'Hanafi',
+        prayers: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
+      },
+      ar: {
+        dir: 'rtl', locale: 'ar',
+        app_name: 'نور', greeting: 'السلام عليكم', streak: 'سلسلة {n} يوم',
+        today: 'اليوم', nav_salah: 'الصلاة', nav_dhikr: 'الذكر', nav_insights: 'الإحصائيات', nav_settings: 'الإعدادات',
+        upcoming_prayer: 'الصلاة القادمة', next_prayer_tomorrow: 'الصلاة القادمة (غداً)', live_prayer_times: 'مواقيت الصلاة',
+        adhan_in: 'الأذان بعد {t}', prayers_word: 'صلوات',
+        hero_ontime: 'في وقتها', hero_congregation: 'جماعة', hero_qada: 'قضاء',
+        loc_panel_title: 'الموقع والمذهب الفقهي', close: 'إغلاق', use_gps: 'استخدام موقعي الحالي (GPS)',
+        city: 'المدينة', country: 'الدولة', fiqh_asr: 'المذهب (وقت العصر)', calc_method: 'طريقة الحساب', update_times: 'تحديث المواقيت',
+        five_prayers: 'الصلوات الخمس', next_badge: 'التالية', pending: 'لم تُسجّل',
+        st_ontime: 'في وقتها', st_ontime_sub: 'أداء',
+        st_jamat: 'في جماعة', st_jamat_sub: 'بجماعة',
+        st_qaza: 'متأخرة (قضاء)', st_qaza_sub: 'قضاء',
+        st_excused: 'معذور', st_excused_sub: 'عذر شرعي',
+        badge_ontime: 'في وقتها', badge_jamat: 'جماعة', badge_qaza: 'قضاء', badge_excused: 'عذر شرعي',
+        qada_question: 'هل قضيت صلاة {prayer} فائتة أيضاً؟',
+        made_up_qada: 'قضاء فائتة', made_up_qada_done: '✓ تم قضاء فائتة',
+        missed_made_up_pill: 'تم قضاء {n} صلاة فائتة',
+        clear_day: 'مسح هذا اليوم', clear_prayers_q: 'مسح الصلوات؟', yes: 'نعم', cancel: 'إلغاء', saved_device: 'محفوظ على جهازك',
+        darood_title: 'الصلاة على النبي ﷺ', pct_of_goal: '{n}% من الهدف', edit: 'تعديل', save: 'حفظ',
+        tap_tasbeeh: 'سبّح هنا', custom_count_ph: 'عدد مخصص…', add: 'إضافة', undo: 'تراجع',
+        prayer_share_hint: '+{p} تساوي حصة صلاة واحدة من هدفك اليومي ({g}).',
+        remaining_today: 'المتبقي اليوم', extra_today: 'زيادة اليوم',
+        this_week_sun: 'هذا الأسبوع (الأحد–السبت)', this_week_mon: 'هذا الأسبوع (الإثنين–الأحد)',
+        left_of: 'متبقي {r} من {g}', weekly_reached: 'تم تحقيق هدف الأسبوع!',
+        this_month_d: 'هذا الشهر ({d} يوم)', pct_of_val: '{p}% من {v}',
+        reset_today: 'تصفير عداد اليوم', reset_to_0: 'تصفير إلى 0؟', change_goal: 'تغيير الهدف',
+        salah_insights: 'ملخص الصلاة', dhikr_insights: 'ملخص الذكر', salah_summary: 'إحصائيات الصلاة', darood_summary: 'إحصائيات الصلاة على النبي',
+        day: 'يوم', week: 'أسبوع', month_year: 'شهر/سنة', days: 'أيام', weeks: 'أسابيع', months: 'أشهر', years: 'سنوات',
+        col_prayer: 'الصلاة', col_jamaah: 'جماعة', col_madeup: 'فوائت', tap_row_hint: 'اضغط على أي صف لتضمينه أو استبعاده من المجموع.',
+        preferences: 'التفضيلات', pref_language: 'اللغة', pref_language_sub: 'متوفر بـ 9 لغات عالمية للمسلمين',
+        pref_prayer_times: 'مواقيت الصلاة والمذهب', configure: 'إعداد',
+        pref_daily_goal: 'الهدف اليومي للذكر', pref_daily_goal_sub: 'يحسب تلقائياً حصة كل صلاة والهدف الشهري',
+        pref_week_start: 'بداية الأسبوع', pref_week_start_sub: 'يُستخدم في ملخصات ورسوم الأسبوع',
+        pref_excused: 'إظهار خيار "عذر شرعي"', pref_excused_sub: 'للأخوات أو الأعذار الشرعية (يحافظ على السلسلة)',
+        pref_past_qada: 'تتبع قضاء الصلوات الفائتة', pref_past_qada_sub: 'يُظهر زر "قضاء فائتة" في كل بطاقة صلاة',
+        export_backup: 'التصدير والنسخ الاحتياطي', download_excel: 'تحميل ملف إكسل (.xlsx) — لوحة المعلومات والصلاة والذكر',
+        auto_backup: 'تذكير النسخ الاحتياطي', last_backup_none: 'آخر نسخة: لم تُحفظ بعد', last_backup_at: 'آخر نسخة: {d}',
+        save_backup: 'حفظ نسخة (.json)', restore_backup: 'استعادة نسخة',
+        backup_due_title: 'حان وقت النسخ الاحتياطي', save_now: 'حفظ الآن', later: 'لاحقاً',
+        install_title: 'تثبيت نور على هاتفك', install_sub: 'يعمل بملء الشاشة على آيفون وأندرويد',
+        fiqh_shafii: 'شافعي', fiqh_hanafi: 'حنفي',
+        prayers: { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' }
+      },
+      ur: {
+        dir: 'rtl', locale: 'ur-PK',
+        app_name: 'نور', greeting: 'السلام علیکم', streak: '{n} دن کا تسلسل',
+        today: 'آج', nav_salah: 'نماز', nav_dhikr: 'ذکر', nav_insights: 'خلاصہ', nav_settings: 'ترتیبات',
+        upcoming_prayer: 'اگلی نماز', next_prayer_tomorrow: 'اگلی نماز (کل)', live_prayer_times: 'اوقاتِ نماز',
+        adhan_in: 'اذان میں {t} باقی', prayers_word: 'نمازیں',
+        hero_ontime: 'وقت پر', hero_congregation: 'باجماعت', hero_qada: 'قضا',
+        loc_panel_title: 'مقام اور فقہ (مسلک)', close: 'بند کریں', use_gps: 'میرا موجودہ مقام استعمال کریں (GPS)',
+        city: 'شہر', country: 'ملک', fiqh_asr: 'فقہ (وقتِ عصر)', calc_method: 'حساب کا طریقہ', update_times: 'اوقات اپ ڈیٹ کریں',
+        five_prayers: 'پانچ وقت کی نمازیں', next_badge: 'اگلی', pending: 'باقی',
+        st_ontime: 'وقت پر ادا کی', st_ontime_sub: 'اداء',
+        st_jamat: 'باجماعت ادا کی', st_jamat_sub: 'جماعت کے ساتھ',
+        st_qaza: 'تاخیر سے (قضا)', st_qaza_sub: 'قضاء',
+        st_excused: 'معذور (عذر)', st_excused_sub: 'شرعی عذر',
+        badge_ontime: 'وقت پر', badge_jamat: 'باجماعت', badge_qaza: 'قضا', badge_excused: 'شرعی عذر',
+        qada_question: 'کیا آپ نے پچھلی قضا {prayer} بھی ادا کی؟',
+        made_up_qada: 'قضاِ عمری ادا کی', made_up_qada_done: '✓ قضا ادا کر لی',
+        missed_made_up_pill: '{n} پچھلی قضا نمازیں ادا کی گئیں',
+        clear_day: 'آج کا ریکارڈ صاف کریں', clear_prayers_q: 'نمازیں صاف کریں؟', yes: 'ہاں', cancel: 'منسوخ', saved_device: 'فون میں محفوظ ہے',
+        darood_title: 'درودِ پاک ﷺ', pct_of_goal: 'ہدف کا {n}%', edit: 'ترمیم', save: 'محفوظ کریں',
+        tap_tasbeeh: 'تسبیح پڑھیں', custom_count_ph: 'اپنی تعداد لکھیں…', add: 'شامل کریں', undo: 'واپس لیں',
+        prayer_share_hint: '+{p} آپ کے روزانہ {g} ہدف میں ایک نماز کا حصہ ہے۔',
+        remaining_today: 'آج باقی', extra_today: 'آج زائد',
+        this_week_sun: 'اس ہفتے (اتوار–ہفتہ)', this_week_mon: 'اس ہفتے (پیر–اتوار)',
+        left_of: '{g} میں سے {r} باقی', weekly_reached: 'ہفتہ وار ہدف مکمل!',
+        this_month_d: 'اس ماہ ({d} دن)', pct_of_val: '{v} کا {p}%',
+        reset_today: 'آج کی تعداد صفر کریں', reset_to_0: 'صفر پر ری سیٹ کریں؟', change_goal: 'ہدف بدلیں',
+        salah_insights: 'نماز کا خلاصہ', dhikr_insights: 'درود کا خلاصہ', salah_summary: 'نماز کی رپورٹ', darood_summary: 'درود کی رپورٹ',
+        day: 'دن', week: 'ہفتہ', month_year: 'ماہ/سال', days: 'دن', weeks: 'ہفتے', months: 'مہینے', years: 'سال',
+        col_prayer: 'نماز', col_jamaah: 'باجماعت', col_madeup: 'قضاِ عمری', tap_row_hint: 'کل تعداد میں شامل یا خارج کرنے کے لیے کسی بھی قطار پر ٹیپ کریں۔',
+        preferences: 'ترجیحات', pref_language: 'زبان', pref_language_sub: 'دنیا کی 9 بڑی مسلم زبانوں میں دستیاب',
+        pref_prayer_times: 'اوقاتِ نماز اور فقہ', configure: 'ترتیب دیں',
+        pref_daily_goal: 'روزانہ درود کا ہدف', pref_daily_goal_sub: 'فی نماز اور ماہانہ ہدف خودکار حساب لگاتا ہے',
+        pref_week_start: 'ہفتے کا آغاز', pref_week_start_sub: 'ہفتہ وار رپورٹس اور چارٹس کے لیے',
+        pref_excused: '"معذور (عذر)" آپشن دکھائیں', pref_excused_sub: 'خواتین یا شرعی عذر کے لیے (تسلسل محفوظ رہتا ہے)',
+        pref_past_qada: 'پچھلی قضا نمازوں کا ریکارڈ', pref_past_qada_sub: 'ہر نماز کارڈ پر "قضا ادا کی" بٹن دکھاتا ہے',
+        export_backup: 'ایکسپورٹ اور بیک اپ', download_excel: 'ایکسل (.xlsx) ڈاؤن لوڈ کریں — ڈیش بورڈ، نماز اور ذکر',
+        auto_backup: 'بیک اپ یاددہانی', last_backup_none: 'آخری بیک اپ: ابھی تک نہیں', last_backup_at: 'آخری بیک اپ: {d}',
+        save_backup: 'بیک اپ محفوظ کریں (.json)', restore_backup: 'بیک اپ بحال کریں',
+        backup_due_title: 'بیک اپ محفوظ کرنے کا وقت', save_now: 'ابھی محفوظ کریں', later: 'بعد میں',
+        install_title: 'نور کو فون پر انسٹال کریں', install_sub: 'آئی فون اور اینڈرائیڈ پر فل اسکرین چلتا ہے',
+        fiqh_shafii: 'شافعی', fiqh_hanafi: 'حنفی',
+        prayers: { Fajr: 'فجر', Dhuhr: 'ظہر', Asr: 'عصر', Maghrib: 'مغرب', Isha: 'عشاء' }
+      },
+      id: {
+        dir: 'ltr', locale: 'id-ID',
+        app_name: 'Noor', greeting: 'Assalamu Alaikum', streak: '{n}h beruntun',
+        today: 'Hari Ini', nav_salah: 'Shalat', nav_dhikr: 'Dzikir', nav_insights: 'Statistik', nav_settings: 'Pengaturan',
+        upcoming_prayer: 'Shalat Berikutnya', next_prayer_tomorrow: 'Shalat Berikutnya (Besok)', live_prayer_times: 'Jadwal Shalat',
+        adhan_in: 'Adzan dalam {t}', prayers_word: 'shalat',
+        hero_ontime: 'Tepat Waktu', hero_congregation: 'Berjamaah', hero_qada: 'Qadha',
+        loc_panel_title: 'Lokasi & Mazhab Fiqih', close: 'Tutup', use_gps: 'Gunakan Lokasi Saat Ini (GPS)',
+        city: 'Kota', country: 'Negara', fiqh_asr: 'Mazhab (Waktu Ashar)', calc_method: 'Metode Perhitungan', update_times: 'Perbarui Jadwal',
+        five_prayers: 'Shalat Lima Waktu', next_badge: 'Berikutnya', pending: 'Belum',
+        st_ontime: 'Tepat Waktu', st_ontime_sub: 'Ada · أداء',
+        st_jamat: 'Berjamaah', st_jamat_sub: 'Jamaah · جماعة',
+        st_qaza: 'Terlambat / Qadha', st_qaza_sub: 'Qadha · قضاء',
+        st_excused: 'Udzur', st_excused_sub: 'Udzur · عذر',
+        badge_ontime: 'Tepat Waktu', badge_jamat: 'Berjamaah', badge_qaza: 'Qadha', badge_excused: 'Udzur',
+        qada_question: 'Juga mengqadha shalat {prayer} yang terlewat?',
+        made_up_qada: 'Qadha Shalat Lalu', made_up_qada_done: '✓ Qadha Tercatat',
+        missed_made_up_pill: '{n} qadha shalat lalu tercatat',
+        clear_day: 'Hapus hari ini', clear_prayers_q: 'Hapus shalat?', yes: 'Ya', cancel: 'Batal', saved_device: 'Tersimpan di perangkat',
+        darood_title: 'Shalawat Nabi ﷺ', pct_of_goal: '{n}% dari target', edit: 'Ubah', save: 'Simpan',
+        tap_tasbeeh: 'Ketuk Tasbih', custom_count_ph: 'Jumlah khusus…', add: 'Tambah', undo: 'Urungkan',
+        prayer_share_hint: '+{p} sama dengan porsi 1 shalat dari target harian {g}.',
+        remaining_today: 'Sisa Hari Ini', extra_today: 'Ekstra Hari Ini',
+        this_week_sun: 'Minggu Ini (Min–Sab)', this_week_mon: 'Minggu Ini (Sen–Min)',
+        left_of: 'Sisa {r} dari {g}', weekly_reached: 'Target mingguan tercapai!',
+        this_month_d: 'Bulan Ini ({d}h)', pct_of_val: '{p}% dari {v}',
+        reset_today: 'Reset hitungan hari ini', reset_to_0: 'Reset ke 0?', change_goal: 'Ubah target',
+        salah_insights: 'Statistik Shalat', dhikr_insights: 'Statistik Dzikir', salah_summary: 'Ringkasan Shalat', darood_summary: 'Ringkasan Shalawat',
+        day: 'Hari', week: 'Minggu', month_year: 'Bulan/Tahun', days: 'Hari', weeks: 'Minggu', months: 'Bulan', years: 'Tahun',
+        col_prayer: 'Shalat', col_jamaah: 'Jamaah', col_madeup: 'Qadha Lalu', tap_row_hint: 'Ketuk baris mana saja untuk memasukkan atau mengecualikan dari total.',
+        preferences: 'Preferensi', pref_language: 'Bahasa', pref_language_sub: 'Tersedia dalam 9 bahasa umat Muslim',
+        pref_prayer_times: 'Jadwal Shalat & Fiqih', configure: 'Atur',
+        pref_daily_goal: 'Target Shalawat Harian', pref_daily_goal_sub: 'Menghitung otomatis target per shalat & bulanan',
+        pref_week_start: 'Awal Minggu', pref_week_start_sub: 'Digunakan untuk ringkasan & grafik mingguan',
+        pref_excused: 'Tampilkan Opsi "Udzur"', pref_excused_sub: 'Untuk muslimah atau udzur syar\'i (menjaga streak)',
+        pref_past_qada: 'Catat Qadha Shalat Lalu', pref_past_qada_sub: 'Menampilkan tombol Qadha di setiap kartu shalat',
+        export_backup: 'Ekspor & Cadangan', download_excel: 'Unduh Excel (.xlsx) — Dashboard, Shalat & Dzikir',
+        auto_backup: 'Pengingat Cadangan', last_backup_none: 'Cadangan terakhir: Belum ada', last_backup_at: 'Cadangan terakhir: {d}',
+        save_backup: 'Simpan Cadangan (.json)', restore_backup: 'Pulihkan Cadangan',
+        backup_due_title: 'Waktunya menyimpan cadangan', save_now: 'Simpan Sekarang', later: 'Nanti',
+        install_title: 'Pasang Noor di Ponsel', install_sub: 'Berjalan layar penuh di iPhone & Android',
+        fiqh_shafii: "Syafi'i", fiqh_hanafi: 'Hanafi',
+        prayers: { Fajr: 'Subuh', Dhuhr: 'Dzuhur', Asr: 'Ashar', Maghrib: 'Maghrib', Isha: 'Isya' }
+      },
+      tr: {
+        dir: 'ltr', locale: 'tr-TR',
+        app_name: 'Noor', greeting: 'Esselamü Aleyküm', streak: '{n} gün seri',
+        today: 'Bugün', nav_salah: 'Namaz', nav_dhikr: 'Zikir', nav_insights: 'Analiz', nav_settings: 'Ayarlar',
+        upcoming_prayer: 'Sıradaki Namaz', next_prayer_tomorrow: 'Sıradaki Namaz (Yarın)', live_prayer_times: 'Namaz Vakitleri',
+        adhan_in: 'Ezana {t} kaldı', prayers_word: 'vakit',
+        hero_ontime: 'Vaktinde', hero_congregation: 'Cemaatle', hero_qada: 'Kaza',
+        loc_panel_title: 'Konum ve Mezhep', close: 'Kapat', use_gps: 'Mevcut Konumumu Kullan (GPS)',
+        city: 'Şehir', country: 'Ülke', fiqh_asr: 'Mezhep (İkindi Vakti)', calc_method: 'Hesaplama Yöntemi', update_times: 'Vakitleri Güncelle',
+        five_prayers: 'Beş Vakit Namaz', next_badge: 'Sıradaki', pending: 'Bekliyor',
+        st_ontime: 'Vaktinde Kılındı', st_ontime_sub: 'Edâ · أداء',
+        st_jamat: 'Cemaatle Kılındı', st_jamat_sub: 'Cemaat · جماعة',
+        st_qaza: 'Kaza Kılındı', st_qaza_sub: 'Kaza · قضاء',
+        st_excused: 'Mazeretli', st_excused_sub: 'Özür · عذر',
+        badge_ontime: 'Vaktinde', badge_jamat: 'Cemaatle', badge_qaza: 'Kaza', badge_excused: 'Mazeretli',
+        qada_question: 'Geçmiş bir {prayer} kazası da kıldınız mı?',
+        made_up_qada: 'Kaza Namazı Kılındı', made_up_qada_done: '✓ Kaza Eklendi',
+        missed_made_up_pill: '{n} geçmiş kaza kılındı',
+        clear_day: 'Bu günü temizle', clear_prayers_q: 'Namazları temizle?', yes: 'Evet', cancel: 'İptal', saved_device: 'Cihazda kayıtlı',
+        darood_title: 'Salavat-ı Şerife ﷺ', pct_of_goal: 'Hedefin %{n}\'i', edit: 'Düzenle', save: 'Kaydet',
+        tap_tasbeeh: 'Tesbih Çek', custom_count_ph: 'Özel sayı…', add: 'Ekle', undo: 'Geri Al',
+        prayer_share_hint: '+{p}, günlük {g} hedefinizin 1 vakitlik payıdır.',
+        remaining_today: 'Bugün Kalan', extra_today: 'Bugün Fazla',
+        this_week_sun: 'Bu Hafta (Paz–Cmt)', this_week_mon: 'Bu Hafta (Pzt–Paz)',
+        left_of: '{g} hedeften {r} kaldı', weekly_reached: 'Haftalık hedefe ulaşıldı!',
+        this_month_d: 'Bu Ay ({d}g)', pct_of_val: '{v} hedefin %{p}\'i',
+        reset_today: 'Bugünü sıfırla', reset_to_0: '0 yapılsın mı?', change_goal: 'Hedefi değiştir',
+        salah_insights: 'Namaz Analizi', dhikr_insights: 'Zikir Analizi', salah_summary: 'Namaz Özeti', darood_summary: 'Salavat Özeti',
+        day: 'Gün', week: 'Hafta', month_year: 'Ay/Yıl', days: 'Günler', weeks: 'Haftalar', months: 'Aylar', years: 'Yıllar',
+        col_prayer: 'Namaz', col_jamaah: 'Cemaat', col_madeup: 'Kaza', tap_row_hint: 'Toplama eklemek veya çıkarmak için herhangi bir satıra dokunun.',
+        preferences: 'Tercihler', pref_language: 'Dil', pref_language_sub: '9 yaygın Müslüman dilinde kullanılabilir',
+        pref_prayer_times: 'Namaz Vakitleri & Mezhep', configure: 'Ayarla',
+        pref_daily_goal: 'Günlük Salavat Hedefi', pref_daily_goal_sub: 'Vakit başına ve aylık hedefi otomatik hesaplar',
+        pref_week_start: 'Hafta Başlangıcı', pref_week_start_sub: 'Haftalık toplamlar ve grafikler için',
+        pref_excused: '"Mazeretli (Özür)" Seçeneği', pref_excused_sub: 'Hanımlar veya şer\'i mazeret için (seriyi korur)',
+        pref_past_qada: 'Geçmiş Kaza Takibi', pref_past_qada_sub: 'Her namaz kartında kaza seçeneği gösterir',
+        export_backup: 'Dışa Aktar ve Yedekle', download_excel: 'Excel (.xlsx) İndir — Özet, Namaz & Zikir',
+        auto_backup: 'Yedekleme Hatırlatıcı', last_backup_none: 'Son yedek: Henüz yok', last_backup_at: 'Son yedek: {d}',
+        save_backup: 'Yedek Kaydet (.json)', restore_backup: 'Yedek Yükle',
+        backup_due_title: 'Yedekleme zamanı geldi', save_now: 'Şimdi Kaydet', later: 'Sonra',
+        install_title: 'Noor\'u Telefonuna Ekle', install_sub: 'iPhone ve Android\'de tam ekran çalışır',
+        fiqh_shafii: 'Şafii', fiqh_hanafi: 'Hanefi',
+        prayers: { Fajr: 'Sabah', Dhuhr: 'Öğle', Asr: 'İkindi', Maghrib: 'Akşam', Isha: 'Yatsı' }
+      },
+      bn: {
+        dir: 'ltr', locale: 'bn-BD',
+        app_name: 'নূর', greeting: 'আসসালামু আলাইকুম', streak: '{n} দিন ধারাবাহিক',
+        today: 'আজ', nav_salah: 'নামাজ', nav_dhikr: 'জিকির', nav_insights: 'রিপোর্ট', nav_settings: 'সেটিংস',
+        upcoming_prayer: 'পরবর্তী নামাজ', next_prayer_tomorrow: 'পরবর্তী নামাজ (আগামীকাল)', live_prayer_times: 'নামাজের সময়সূচী',
+        adhan_in: 'আযানের বাকি {t}', prayers_word: 'ওয়াক্ত',
+        hero_ontime: 'সময়মতো', hero_congregation: 'জামাতে', hero_qada: 'কাজা',
+        loc_panel_title: 'অবস্থান ও মাজহাব', close: 'বন্ধ', use_gps: 'আমার বর্তমান অবস্থান ব্যবহার করুন (GPS)',
+        city: 'শহর', country: 'দেশ', fiqh_asr: 'মাজহাব (আসরের সময়)', calc_method: 'হিসাবের পদ্ধতি', update_times: 'সময় আপডেট করুন',
+        five_prayers: 'পাঁচ ওয়াক্ত নামাজ', next_badge: 'পরবর্তী', pending: 'বাকি',
+        st_ontime: 'সময়মতো আদায়', st_ontime_sub: 'আদায় · أداء',
+        st_jamat: 'জামাতে আদায়', st_jamat_sub: 'জামাত · جماعة',
+        st_qaza: 'দেরিতে (কাজা)', st_qaza_sub: 'কাজা · قضاء',
+        st_excused: 'ওজর (মওকুফ)', st_excused_sub: 'ওজর · عذر',
+        badge_ontime: 'সময়মতো', badge_jamat: 'জামাতে', badge_qaza: 'কাজা', badge_excused: 'ওজর',
+        qada_question: 'আগের ছুটে যাওয়া {prayer} কাজাও কি আদায় করেছেন?',
+        made_up_qada: 'কাজা আদায় করেছি', made_up_qada_done: '✓ কাজা আদায় হয়েছে',
+        missed_made_up_pill: '{n}টি কাজা নামাজ আদায় হয়েছে',
+        clear_day: 'আজকের তথ্য মুছুন', clear_prayers_q: 'নামাজ মুছবেন?', yes: 'হ্যাঁ', cancel: 'বাতিল', saved_device: 'ডিভাইসে সংরক্ষিত',
+        darood_title: 'দরূদ শরীফ ﷺ', pct_of_goal: 'লক্ষ্যের {n}%', edit: 'সম্পাদনা', save: 'সংরক্ষণ',
+        tap_tasbeeh: 'তাসবিহ গণনা', custom_count_ph: 'সংখ্যা লিখুন…', add: 'যোগ', undo: 'পূর্বাবস্থা',
+        prayer_share_hint: '+{p} হলো আপনার দৈনিক {g} লক্ষ্যের ১ ওয়াক্তের অংশ।',
+        remaining_today: 'আজ বাকি', extra_today: 'আজ অতিরিক্ত',
+        this_week_sun: 'এই সপ্তাহ (রবি–শনি)', this_week_mon: 'এই সপ্তাহ (সোম–রবি)',
+        left_of: '{g} এর মধ্যে {r} বাকি', weekly_reached: 'সাপ্তাহিক লক্ষ্য পূর্ণ!',
+        this_month_d: 'এই মাস ({d} দিন)', pct_of_val: '{v} এর {p}%',
+        reset_today: 'আজকের গণনা রিসেট', reset_to_0: '০ করবেন?', change_goal: 'লক্ষ্য পরিবর্তন',
+        salah_insights: 'নামাজের রিপোর্ট', dhikr_insights: 'জিকিরের রিপোর্ট', salah_summary: 'নামাজের সারসংক্ষেপ', darood_summary: 'দরূদের সারসংক্ষেপ',
+        day: 'দিন', week: 'সপ্তাহ', month_year: 'মাস/বছর', days: 'দিন', weeks: 'সপ্তাহ', months: 'মাস', years: 'বছর',
+        col_prayer: 'নামাজ', col_jamaah: 'জামাত', col_madeup: 'কাজা আদায়', tap_row_hint: 'মোট হিসাব থেকে যোগ বা বাদ দিতে যেকোনো সারিতে ট্যাপ করুন।',
+        preferences: 'পছন্দসমূহ', pref_language: 'ভাষা', pref_language_sub: '৯টি প্রধান মুসলিম ভাষায় উপলব্ধ',
+        pref_prayer_times: 'নামাজের সময় ও মাজহাব', configure: 'সেট করুন',
+        pref_daily_goal: 'দৈনিক দরূদ লক্ষ্য', pref_daily_goal_sub: 'প্রতি ওয়াক্ত ও মাসিক লক্ষ্য স্বয়ংক্রিয়ভাবে হিসাব হয়',
+        pref_week_start: 'সপ্তাহের শুরু', pref_week_start_sub: 'সাপ্তাহিক হিসাব ও চার্টের জন্য',
+        pref_excused: '"ওজর" অপশন দেখান', pref_excused_sub: 'বোনদের বা শরয়ী ওজরের জন্য (ধারাবাহিকতা বজায় থাকে)',
+        pref_past_qada: 'কাজা নামাজের হিসাব রাখুন', pref_past_qada_sub: 'প্রতিটি নামাজ কার্ডে কাজা বাটন দেখায়',
+        export_backup: 'এক্সপোর্ট ও ব্যাকআপ', download_excel: 'এক্সেল (.xlsx) ডাউনলোড — ড্যাশবোর্ড, নামাজ ও জিকির',
+        auto_backup: 'ব্যাকআপ রিমাইন্ডার', last_backup_none: 'শেষ ব্যাকআপ: এখনো হয়নি', last_backup_at: 'শেষ ব্যাকআপ: {d}',
+        save_backup: 'ব্যাকআপ সংরক্ষণ (.json)', restore_backup: 'ব্যাকআপ পুনরুদ্ধার',
+        backup_due_title: 'ব্যাকআপ সংরক্ষণের সময় হয়েছে', save_now: 'এখনই সংরক্ষণ', later: 'পরে',
+        install_title: 'ফোনে নূর ইনস্টল করুন', install_sub: 'আইফোন ও অ্যান্ড্রয়েডে ফুল-স্ক্রিন চলে',
+        fiqh_shafii: 'শাফেয়ী', fiqh_hanafi: 'হানাফী',
+        prayers: { Fajr: 'ফজর', Dhuhr: 'যোহর', Asr: 'আসর', Maghrib: 'মাগরিব', Isha: 'এশা' }
+      },
+      ms: {
+        dir: 'ltr', locale: 'ms-MY',
+        app_name: 'Noor', greeting: 'Assalamualaikum', streak: '{n} hari berturut',
+        today: 'Hari Ini', nav_salah: 'Solat', nav_dhikr: 'Zikir', nav_insights: 'Statistik', nav_settings: 'Tetapan',
+        upcoming_prayer: 'Solat Seterusnya', next_prayer_tomorrow: 'Solat Seterusnya (Esok)', live_prayer_times: 'Waktu Solat',
+        adhan_in: 'Azan dalam {t}', prayers_word: 'solat',
+        hero_ontime: 'Awal Waktu', hero_congregation: 'Berjemaah', hero_qada: 'Qada',
+        loc_panel_title: 'Lokasi & Mazhab Fiqh', close: 'Tutup', use_gps: 'Guna Lokasi Semasa (GPS)',
+        city: 'Bandar', country: 'Negara', fiqh_asr: 'Mazhab (Waktu Asar)', calc_method: 'Kaedah Kiraan', update_times: 'Kemas Kini Waktu',
+        five_prayers: 'Solat Lima Waktu', next_badge: 'Seterusnya', pending: 'Belum',
+        st_ontime: 'Dalam Waktu', st_ontime_sub: 'Ada · أداء',
+        st_jamat: 'Berjemaah', st_jamat_sub: 'Jemaah · جماعة',
+        st_qaza: 'Lewat / Qada', st_qaza_sub: 'Qada · قضاء',
+        st_excused: 'Uzur', st_excused_sub: 'Uzur · عذر',
+        badge_ontime: 'Dalam Waktu', badge_jamat: 'Berjemaah', badge_qaza: 'Qada', badge_excused: 'Uzur',
+        qada_question: 'Turut mengqada solat {prayer} yang tertinggal?',
+        made_up_qada: 'Qada Solat Lepas', made_up_qada_done: '✓ Qada Direkod',
+        missed_made_up_pill: '{n} qada solat lepas direkod',
+        clear_day: 'Padam hari ini', clear_prayers_q: 'Padam solat?', yes: 'Ya', cancel: 'Batal', saved_device: 'Disimpan pada peranti',
+        darood_title: 'Selawat Nabi ﷺ', pct_of_goal: '{n}% sasaran', edit: 'Sunting', save: 'Simpan',
+        tap_tasbeeh: 'Tekan Tasbih', custom_count_ph: 'Jumlah sendiri…', add: 'Tambah', undo: 'Batal',
+        prayer_share_hint: '+{p} bersamaan bahagian 1 solat daripada sasaran harian {g}.',
+        remaining_today: 'Baki Hari Ini', extra_today: 'Tambahan Hari Ini',
+        this_week_sun: 'Minggu Ini (Ahd–Sab)', this_week_mon: 'Minggu Ini (Isn–Ahd)',
+        left_of: 'Baki {r} daripada {g}', weekly_reached: 'Sasaran mingguan tercapai!',
+        this_month_d: 'Bulan Ini ({d}h)', pct_of_val: '{p}% daripada {v}',
+        reset_today: 'Set semula hari ini', reset_to_0: 'Set ke 0?', change_goal: 'Tukar sasaran',
+        salah_insights: 'Statistik Solat', dhikr_insights: 'Statistik Zikir', salah_summary: 'Ringkasan Solat', darood_summary: 'Ringkasan Selawat',
+        day: 'Hari', week: 'Minggu', month_year: 'Bulan/Tahun', days: 'Hari', weeks: 'Minggu', months: 'Bulan', years: 'Tahun',
+        col_prayer: 'Solat', col_jamaah: 'Jemaah', col_madeup: 'Qada Lepas', tap_row_hint: 'Tekan mana-mana baris untuk sertakan atau kecualikan daripada jumlah.',
+        preferences: 'Keutamaan', pref_language: 'Bahasa', pref_language_sub: 'Tersedia dalam 9 bahasa utama umat Islam',
+        pref_prayer_times: 'Waktu Solat & Fiqh', configure: 'Tetapkan',
+        pref_daily_goal: 'Sasaran Selawat Harian', pref_daily_goal_sub: 'Kira automatik sasaran setiap solat & bulanan',
+        pref_week_start: 'Permulaan Minggu', pref_week_start_sub: 'Digunakan pada jumlah & carta mingguan',
+        pref_excused: 'Papar Pilihan "Uzur"', pref_excused_sub: 'Untuk muslimah atau keuzuran syar\'i (kekalkan rekod)',
+        pref_past_qada: 'Rekod Qada Solat Lepas', pref_past_qada_sub: 'Papar butang Qada pada setiap kad solat',
+        export_backup: 'Eksport & Sandaran', download_excel: 'Muat Turun Excel (.xlsx) — Papan Pemuka, Solat & Zikir',
+        auto_backup: 'Peringatan Sandaran', last_backup_none: 'Sandaran terakhir: Belum lagi', last_backup_at: 'Sandaran terakhir: {d}',
+        save_backup: 'Simpan Sandaran (.json)', restore_backup: 'Pulih Sandaran',
+        backup_due_title: 'Masa untuk simpan sandaran', save_now: 'Simpan Sekarang', later: 'Nanti',
+        install_title: 'Pasang Noor di Telefon', install_sub: 'Berfungsi skrin penuh di iPhone & Android',
+        fiqh_shafii: "Syafi'i", fiqh_hanafi: 'Hanafi',
+        prayers: { Fajr: 'Subuh', Dhuhr: 'Zohor', Asr: 'Asar', Maghrib: 'Maghrib', Isha: 'Isyak' }
+      },
+      fr: {
+        dir: 'ltr', locale: 'fr-FR',
+        app_name: 'Noor', greeting: 'Assalamu Alaykum', streak: 'Série {n}j',
+        today: "Aujourd'hui", nav_salah: 'Salat', nav_dhikr: 'Dhikr', nav_insights: 'Bilan', nav_settings: 'Réglages',
+        upcoming_prayer: 'Prochaine Prière', next_prayer_tomorrow: 'Prochaine Prière (Demain)', live_prayer_times: 'Horaires de Prière',
+        adhan_in: 'Adhan dans {t}', prayers_word: 'prières',
+        hero_ontime: "À l'heure", hero_congregation: 'En groupe', hero_qada: 'Rattrapée',
+        loc_panel_title: 'Localisation et Fiqh', close: 'Fermer', use_gps: 'Utiliser ma position (GPS)',
+        city: 'Ville', country: 'Pays', fiqh_asr: 'École (Heure du Asr)', calc_method: 'Méthode de calcul', update_times: 'Mettre à jour',
+        five_prayers: 'Cinq Prières Quotidiennes', next_badge: 'Suivante', pending: 'En attente',
+        st_ontime: "À l'heure", st_ontime_sub: 'Ada · أداء',
+        st_jamat: 'En congrégation', st_jamat_sub: "Jama'ah · جماعة",
+        st_qaza: 'En retard (Qada)', st_qaza_sub: 'Qada · قضاء',
+        st_excused: 'Excusé(e)', st_excused_sub: 'Udhr · عذر',
+        badge_ontime: "À l'heure", badge_jamat: 'En groupe', badge_qaza: 'Qada', badge_excused: 'Excusé(e)',
+        qada_question: 'Avez-vous aussi rattrapé un {prayer} manqué ?',
+        made_up_qada: 'Qada rattrapé', made_up_qada_done: '✓ Qada rattrapé',
+        missed_made_up_pill: '{n} prière(s) rattrapée(s)',
+        clear_day: 'Effacer ce jour', clear_prayers_q: 'Effacer les prières ?', yes: 'Oui', cancel: 'Annuler', saved_device: "Enregistré sur l'appareil",
+        darood_title: 'Salawat sur le Prophète ﷺ', pct_of_goal: "{n}% de l'objectif", edit: 'Modifier', save: 'Enregistrer',
+        tap_tasbeeh: 'Toucher Tasbih', custom_count_ph: 'Nombre personnalisé…', add: 'Ajouter', undo: 'Annuler',
+        prayer_share_hint: '+{p} correspond à 1 prière sur votre objectif quotidien de {g}.',
+        remaining_today: "Restant aujourd'hui", extra_today: "Bonus aujourd'hui",
+        this_week_sun: 'Cette semaine (Dim–Sam)', this_week_mon: 'Cette semaine (Lun–Dim)',
+        left_of: '{r} restant sur {g}', weekly_reached: 'Objectif hebdomadaire atteint !',
+        this_month_d: 'Ce mois ({d}j)', pct_of_val: '{p}% de {v}',
+        reset_today: "Réinitialiser aujourd'hui", reset_to_0: 'Remettre à 0 ?', change_goal: "Changer l'objectif",
+        salah_insights: 'Bilan Salat', dhikr_insights: 'Bilan Dhikr', salah_summary: 'Résumé des Prières', darood_summary: 'Résumé du Dhikr',
+        day: 'Jour', week: 'Semaine', month_year: 'Mois/Année', days: 'Jours', weeks: 'Semaines', months: 'Mois', years: 'Années',
+        col_prayer: 'Prière', col_jamaah: 'Groupe', col_madeup: 'Rattrapé', tap_row_hint: "Touchez une ligne pour l'inclure ou l'exclure du total.",
+        preferences: 'Préférences', pref_language: 'Langue', pref_language_sub: 'Disponible en 9 langues musulmanes',
+        pref_prayer_times: 'Horaires & Fiqh', configure: 'Configurer',
+        pref_daily_goal: 'Objectif Quotidien', pref_daily_goal_sub: "Calcule automatiquement l'objectif par prière et mensuel",
+        pref_week_start: 'Début de semaine', pref_week_start_sub: 'Utilisé pour les totaux et graphiques',
+        pref_excused: 'Afficher l\'option "Excusé(e)"', pref_excused_sub: 'Pour les sœurs ou dispense légale (protège la série)',
+        pref_past_qada: 'Suivre les prières rattrapées', pref_past_qada_sub: 'Affiche le bouton Qada sur chaque carte',
+        export_backup: 'Export et Sauvegarde', download_excel: 'Télécharger Excel (.xlsx) — Tableau, Salat & Dhikr',
+        auto_backup: 'Rappel de sauvegarde', last_backup_none: 'Dernière sauvegarde : Aucune', last_backup_at: 'Dernière sauvegarde : {d}',
+        save_backup: 'Sauvegarder (.json)', restore_backup: 'Restaurer',
+        backup_due_title: 'Pensez à sauvegarder', save_now: 'Sauvegarder', later: 'Plus tard',
+        install_title: 'Installer Noor sur votre téléphone', install_sub: 'Plein écran sur iPhone et Android',
+        fiqh_shafii: 'Chaféite', fiqh_hanafi: 'Hanafite',
+        prayers: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
+      },
+      hi: {
+        dir: 'ltr', locale: 'hi-IN',
+        app_name: 'नूर', greeting: 'अस्सलामु अलैकुम', streak: '{n} दिन लगातार',
+        today: 'आज', nav_salah: 'नमाज़', nav_dhikr: 'ज़िक्र', nav_insights: 'रिपोर्ट', nav_settings: 'सेटिंग्स',
+        upcoming_prayer: 'अगली नमाज़', next_prayer_tomorrow: 'अगली नमाज़ (कल)', live_prayer_times: 'नमाज़ का वक़्त',
+        adhan_in: 'अज़ान में {t} बाकी', prayers_word: 'नमाज़ें',
+        hero_ontime: 'वक़्त पर', hero_congregation: 'जमाअत से', hero_qada: 'क़ज़ा',
+        loc_panel_title: 'स्थान और फ़िक़्ह', close: 'बंद करें', use_gps: 'मेरा वर्तमान स्थान उपयोग करें (GPS)',
+        city: 'शहर', country: 'देश', fiqh_asr: 'फ़िक़्ह (असर का वक़्त)', calc_method: 'गणना विधि', update_times: 'वक़्त अपडेट करें',
+        five_prayers: 'पाँच वक़्त की नमाज़ें', next_badge: 'अगली', pending: 'बाकी',
+        st_ontime: 'वक़्त पर अदा की', st_ontime_sub: 'अदा · أداء',
+        st_jamat: 'जमाअत के साथ', st_jamat_sub: 'जमाअत · جماعة',
+        st_qaza: 'देर से (क़ज़ा)', st_qaza_sub: 'क़ज़ा · قضاء',
+        st_excused: 'उज़्र (माफ़ी)', st_excused_sub: 'उज़्र · عذر',
+        badge_ontime: 'वक़्त पर', badge_jamat: 'जमाअत से', badge_qaza: 'क़ज़ा', badge_excused: 'उज़्र',
+        qada_question: 'क्या आपने पिछली छूटी हुई {prayer} क़ज़ा भी अदा की?',
+        made_up_qada: 'क़ज़ा अदा की', made_up_qada_done: '✓ क़ज़ा अदा हो गई',
+        missed_made_up_pill: '{n} पिछली क़ज़ा नमाज़ें अदा कीं',
+        clear_day: 'आज का रिकॉर्ड साफ़ करें', clear_prayers_q: 'नमाज़ें साफ़ करें?', yes: 'हाँ', cancel: 'रद्द करें', saved_device: 'फ़ोन में सुरक्षित',
+        darood_title: 'दरूद-ए-पाक ﷺ', pct_of_goal: 'लक्ष्य का {n}%', edit: 'बदलें', save: 'सहेजें',
+        tap_tasbeeh: 'तस्बीह गिनें', custom_count_ph: 'कस्टम संख्या…', add: 'जोड़ें', undo: 'वापस लें',
+        prayer_share_hint: '+{p} आपके दैनिक {g} लक्ष्य का 1 नमाज़ का हिस्सा है।',
+        remaining_today: 'आज बाकी', extra_today: 'आज अतिरिक्त',
+        this_week_sun: 'इस सप्ताह (रवि–शनि)', this_week_mon: 'इस सप्ताह (सोम–रवि)',
+        left_of: '{g} में से {r} बाकी', weekly_reached: 'साप्ताहिक लक्ष्य पूरा!',
+        this_month_d: 'इस माह ({d} दिन)', pct_of_val: '{v} का {p}%',
+        reset_today: 'आज की गिनती रीसेट करें', reset_to_0: '0 पर रीसेट करें?', change_goal: 'लक्ष्य बदलें',
+        salah_insights: 'नमाज़ रिपोर्ट', dhikr_insights: 'ज़िक्र रिपोर्ट', salah_summary: 'नमाज़ सारांश', darood_summary: 'दरूद सारांश',
+        day: 'दिन', week: 'सप्ताह', month_year: 'माह/वर्ष', days: 'दिन', weeks: 'सप्ताह', months: 'माह', years: 'वर्ष',
+        col_prayer: 'नमाज़', col_jamaah: 'जमाअत', col_madeup: 'क़ज़ा अदा', tap_row_hint: 'कुल योग में शामिल या हटाने के लिए किसी भी पंक्ति पर टैप करें।',
+        preferences: 'प्राथमिकताएँ', pref_language: 'भाषा', pref_language_sub: '9 प्रमुख मुस्लिम भाषाओं में उपलब्ध',
+        pref_prayer_times: 'नमाज़ का वक़्त और फ़िक़्ह', configure: 'सेट करें',
+        pref_daily_goal: 'दैनिक दरूद लक्ष्य', pref_daily_goal_sub: 'प्रति नमाज़ और मासिक लक्ष्य स्वतः गणना करता है',
+        pref_week_start: 'सप्ताह की शुरुआत', pref_week_start_sub: 'साप्ताहिक योग और चार्ट के लिए',
+        pref_excused: '"उज़्र" विकल्प दिखाएँ', pref_excused_sub: 'बहनों या शरई उज़्र के लिए (लगातार रिकॉर्ड सुरक्षित)',
+        pref_past_qada: 'पिछली क़ज़ा नमाज़ ट्रैक करें', pref_past_qada_sub: 'हर नमाज़ कार्ड पर क़ज़ा बटन दिखाता है',
+        export_backup: 'एक्सपोर्ट और बैकअप', download_excel: 'एक्सेल (.xlsx) डाउनलोड — डैशबोर्ड, नमाज़ और ज़िक्र',
+        auto_backup: 'बैकअप रिमाइंडर', last_backup_none: 'अंतिम बैकअप: अभी तक नहीं', last_backup_at: 'अंतिम बैकअप: {d}',
+        save_backup: 'बैकअप सहेजें (.json)', restore_backup: 'बैकअप वापस लाएँ',
+        backup_due_title: 'बैकअप सहेजने का समय', save_now: 'अभी सहेजें', later: 'बाद में',
+        install_title: 'फ़ोन पर नूर इंस्टॉल करें', install_sub: 'आईफ़ोन और एंड्रॉइड पर फुल-स्क्रीन चलता है',
+        fiqh_shafii: 'शाफ़ई', fiqh_hanafi: 'हनफ़ी',
+        prayers: { Fajr: 'फ़ज्र', Dhuhr: 'ज़ुहर', Asr: 'असर', Maghrib: 'मग़रिब', Isha: 'इशा' }
+      }
+    };
+
+    function getLangCode() {
+      const l = (typeof state !== 'undefined' && state.settings && state.settings.lang) || 'en';
+      return I18N[l] ? l : 'en';
+    }
+    function getDict() {
+      return I18N[getLangCode()] || I18N.en;
+    }
+    function t(key, vars) {
+      const d = getDict();
+      let str = (d[key] !== undefined ? d[key] : I18N.en[key]) || key;
+      if (vars) {
+        Object.keys(vars).forEach((k) => {
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+        });
+      }
+      return str;
+    }
+    function tPrayer(prayerId) {
+      const d = getDict();
+      return (d.prayers && d.prayers[prayerId]) || prayerId;
+    }
+    function applyLanguage() {
+      const code = getLangCode();
+      const d = getDict();
+      document.documentElement.lang = code;
+      document.documentElement.dir = d.dir || 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key) el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (key) el.setAttribute('placeholder', t(key));
+      });
+      const hSel = document.getElementById('header-lang-select');
+      const sSel = document.getElementById('settings-lang-select');
+      if (hSel && hSel.value !== code) hSel.value = code;
+      if (sSel && sSel.value !== code) sSel.value = code;
+    }
+
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // =========================================================================
+    // 2. DATE HELPERS
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+    function parseISOToLocalDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function dateToISO(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+    function isoToAladhanDate(iso) {
+      const [y, m, d] = iso.split('-');
+      return `${d}-${m}-${y}`;
+    }
+    function clampToToday(iso) {
+      const today = getTodayISO();
+      return iso > today ? today : iso;
+    }
+    function shiftDate(iso, deltaDays) {
+      const dt = parseISOToLocalDate(iso);
+      dt.setDate(dt.getDate() + deltaDays);
+      return dateToISO(dt);
+    }
+    function shiftMonthISO(iso, deltaMonths) {
+      const [y, m] = iso.split('-').map(Number);
+      return dateToISO(new Date(y, m - 1 + deltaMonths, 1));
+    }
+    function getDaysInMonthFor(iso) {
+      const [y, m] = iso.split('-').map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+    function getWeekDatesFor(iso, weekStartDay) {
+      const dt = parseISOToLocalDate(iso);
+      const diff = (dt.getDay() - weekStartDay + 7) % 7;
+      const start = new Date(dt);
+      start.setDate(dt.getDate() - diff);
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const cur = new Date(start);
+        cur.setDate(start.getDate() + i);
+        dates.push(dateToISO(cur));
+      }
+      return dates;
+    }
+    function getMonthWeeksFor(iso, weekStartDay) {
+      const [y, m] = iso.split('-').map(Number);
+      const firstOfMonth = new Date(y, m - 1, 1);
+      const lastOfMonth = new Date(y, m, 0);
+      const diff = (firstOfMonth.getDay() - weekStartDay + 7) % 7;
+      const curStart = new Date(firstOfMonth);
+      curStart.setDate(1 - diff);
+
+      const weeks = [];
+      const fmtShort = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      while (curStart <= lastOfMonth) {
+        const dates = [];
+        for (let i = 0; i < 7; i++) {
+          const dayDt = new Date(curStart);
+          dayDt.setDate(curStart.getDate() + i);
+          dates.push(dateToISO(dayDt));
+        }
+        weeks.push({
+          label: `${fmtShort(parseISOToLocalDate(dates[0]))} – ${fmtShort(parseISOToLocalDate(dates[6]))}`,
+          dates
+        });
+        curStart.setDate(curStart.getDate() + 7);
+      }
+      return weeks;
+    }
+    function formatGregorian(iso) {
+      const loc = getDict().locale || 'en-US';
+      return parseISOToLocalDate(iso).toLocaleDateString(loc, {
+        weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+      });
+    }
+    function formatHijri(iso) {
+      try {
+        const code = getLangCode();
+        return new Intl.DateTimeFormat(`${code}-u-ca-islamic`, { day: 'numeric', month: 'long', year: 'numeric' }).format(parseISOToLocalDate(iso));
+      } catch (e) {
+        return '';
+      }
+    }
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('en-US');
+    }
+    function format24To12(timeStr) {
+      if (!timeStr) return '';
+      const clean = String(timeStr).split(' ')[0];
+      const [hRaw, mRaw] = clean.split(':').map(Number);
+      if (!Number.isFinite(hRaw) || !Number.isFinite(mRaw)) return clean;
+      const suffix = hRaw >= 12 ? 'PM' : 'AM';
+      const h12 = hRaw % 12 === 0 ? 12 : hRaw % 12;
+      return `${h12}:${String(mRaw).padStart(2, '0')} ${suffix}`;
+    }
+
+    // =========================================================================
+    // 3. DATA MODEL & MIGRATION
+    // =========================================================================
+    function convertLegacyPrayerEntry(rawVal) {
+      if (!rawVal) return null;
+      if (typeof rawVal === 'object') {
+        return { status: rawVal.status || '', pastQaza: Boolean(rawVal.pastQaza) };
+      }
+      const s = String(rawVal);
+      let status = '';
+      if (s.includes('Jamat')) status = 'jamat';
+      else if (s.includes('Pray')) status = 'ontime';
+      else if (s.includes('Qaza') && !s.startsWith('Pqaza')) status = 'qaza';
+      const pastQaza = s.includes('Pqaza');
+      if (!status && pastQaza) status = 'qaza';
+      return status || pastQaza ? { status, pastQaza } : null;
+    }
+
+    function normalizeSalahLogs(rawLogs) {
+      const out = {};
+      if (!rawLogs || typeof rawLogs !== 'object') return out;
+      const keyMap = { Fajar: 'Fajr', Zuhr: 'Dhuhr', Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' };
+      Object.keys(rawLogs).forEach((dateKey) => {
+        const dayObj = rawLogs[dateKey];
+        if (!dayObj || typeof dayObj !== 'object') return;
+        const cleanDay = {};
+        Object.keys(dayObj).forEach((k) => {
+          const targetKey = keyMap[k];
+          if (!targetKey) return;
+          const entry = convertLegacyPrayerEntry(dayObj[k]);
+          if (entry) cleanDay[targetKey] = entry;
+        });
+        if (Object.keys(cleanDay).length > 0) out[dateKey] = cleanDay;
+      });
+      return out;
+    }
+
+    function loadData() {
+      const defaults = {
+        salahLogs: {},
+        daroodLogs: {},
+        settings: {
+          dailyGoal: 2000,
+          weekStart: 0,
+          showExcused: true,
+          showPastQaza: true,
+          lang: 'en',
+          theme: 'light',
+          reminderFreq: 'weekly',
+          lastBackupAt: null,
+          dismissedDate: null,
+          prayerLoc: {
+            mode: 'city', // 'city' or 'gps'
+            city: 'Doha',
+            country: 'Qatar',
+            lat: null,
+            lng: null,
+            label: 'Doha, Qatar',
+            school: 0,    // 0 = Shafi'i/Maliki/Hanbali, 1 = Hanafi
+            method: 10    // 10 = Qatar
+          }
+        }
+      };
+
+      try {
+        const v3Raw = localStorage.getItem(STORAGE_KEY_V3);
+        if (v3Raw) {
+          const p = JSON.parse(v3Raw);
+          return {
+            salahLogs: normalizeSalahLogs(p.salahLogs),
+            daroodLogs: p.daroodLogs || {},
+            settings: {
+              ...defaults.settings,
+              ...(p.settings || {}),
+              prayerLoc: { ...defaults.settings.prayerLoc, ...(p.settings?.prayerLoc || {}) }
+            }
+          };
+        }
+        const v2Raw = localStorage.getItem(LEGACY_KEY_V2);
+        if (v2Raw) {
+          const p = JSON.parse(v2Raw);
+          return {
+            salahLogs: normalizeSalahLogs(p.namazLogs),
+            daroodLogs: p.daroodLogs || {},
+            settings: {
+              ...defaults.settings,
+              dailyGoal: Number(p.daroodSchedule?.dailyGoal) || 2000,
+              reminderFreq: p.backupSettings?.reminderFreq || 'weekly',
+              lastBackupAt: p.backupSettings?.lastBackupAt || null,
+              dismissedDate: p.backupSettings?.dismissedDate || null
+            }
+          };
+        }
+        const v1Raw = localStorage.getItem(LEGACY_KEY_V1);
+        if (v1Raw) defaults.salahLogs = normalizeSalahLogs(JSON.parse(v1Raw));
+      } catch (e) {
+        return defaults;
+      }
+      return defaults;
+    }
+
+    const initialISO = getTodayISO();
+    const initialYear = Number(initialISO.slice(0, 4));
+    const initialMonth = Number(initialISO.slice(5, 7));
+    const loaded = loadData();
+
+    let state = {
+      activeTab: 'salah',
+      insightsTab: 'salah',
+      selectedDate: initialISO,
+      namazSummaryDate: initialISO,
+      daroodSummaryDate: initialISO,
+      namazBreakdownMode: 'month',
+      namazFilterYears: [initialYear],
+      namazAvailableYears: [initialYear],
+      namazFilterMonths: [initialMonth],
+      daroodSummaryScope: 'months',
+      daroodFilterYears: [initialYear],
+      daroodAvailableYears: [initialYear],
+      daroodSelectedMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      daroodSelectedDays: [0, 1, 2, 3, 4, 5, 6],
+      daroodSelectedWeeks: [0, 1, 2, 3, 4, 5],
+      salahLogs: loaded.salahLogs,
+      daroodLogs: loaded.daroodLogs,
+      settings: loaded.settings,
+      lastDaroodDelta: null,
+      prayerTimes: null,       // { Fajr, Dhuhr, Asr, Maghrib, Isha } for selectedDate
+      todayPrayerTimes: null,  // live timings for today (for countdown)
+      prayerTimesError: ''
+    };
+
+    let salahChartInstance = null;
+    let dhikrChartInstance = null;
+    let countdownTimerId = null;
+
+    function saveAll() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY_V3,
+          JSON.stringify({
+            salahLogs: state.salahLogs,
+            daroodLogs: state.daroodLogs,
+            settings: state.settings
+          })
+        );
+        const el = document.getElementById('save-indicator');
+        if (el) el.textContent = 'Saved just now';
+      } catch (e) {
+        const el = document.getElementById('save-indicator');
+        if (el) el.textContent = 'Session mode';
+      }
+    }
+
+    // =========================================================================
+    // 4. LIVE PRAYER TIMES (ALADHAN PUBLIC API + CACHING + COUNTDOWN)
+    // =========================================================================
+    function getTimingsCache() {
+      try {
+        return JSON.parse(localStorage.getItem(TIMINGS_CACHE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+    function setTimingsCache(key, timings) {
+      try {
+        const cache = getTimingsCache();
+        cache[key] = timings;
+        // Keep cache compact (max 30 entries)
+        const keys = Object.keys(cache);
+        if (keys.length > 30) delete cache[keys[0]];
+        localStorage.setItem(TIMINGS_CACHE_KEY, JSON.stringify(cache));
+      } catch (e) { /* ignore storage limits */ }
+    }
+
+
+    // Built-in astronomical prayer time fallback (used only when offline / API unreachable)
+    const FALLBACK_CITY_COORDS = {
+      'doha': { lat: 25.2854, lng: 51.5310, tz: 3 },
+      'makkah': { lat: 21.4225, lng: 39.8262, tz: 3 },
+      'mecca': { lat: 21.4225, lng: 39.8262, tz: 3 },
+      'madinah': { lat: 24.4672, lng: 39.6111, tz: 3 },
+      'riyadh': { lat: 24.7136, lng: 46.6753, tz: 3 },
+      'dubai': { lat: 25.2048, lng: 55.2708, tz: 4 },
+      'abu dhabi': { lat: 24.4539, lng: 54.3773, tz: 4 },
+      'kuwait': { lat: 29.3759, lng: 47.9774, tz: 3 },
+      'muscat': { lat: 23.5880, lng: 58.3829, tz: 4 },
+      'manama': { lat: 26.2285, lng: 50.5860, tz: 3 },
+      'cairo': { lat: 30.0444, lng: 31.2357, tz: 2 },
+      'istanbul': { lat: 41.0082, lng: 28.9784, tz: 3 },
+      'karachi': { lat: 24.8607, lng: 67.0011, tz: 5 },
+      'lahore': { lat: 31.5204, lng: 74.3587, tz: 5 },
+      'islamabad': { lat: 33.6844, lng: 73.0479, tz: 5 },
+      'dhaka': { lat: 23.8103, lng: 90.4125, tz: 6 },
+      'mumbai': { lat: 19.0760, lng: 72.8777, tz: 5.5 },
+      'delhi': { lat: 28.6139, lng: 77.2090, tz: 5.5 },
+      'kuala lumpur': { lat: 3.1390, lng: 101.6869, tz: 8 },
+      'jakarta': { lat: -6.2088, lng: 106.8456, tz: 7 },
+      'singapore': { lat: 1.3521, lng: 103.8198, tz: 8 },
+      'london': { lat: 51.5074, lng: -0.1278, tz: 0 },
+      'new york': { lat: 40.7128, lng: -74.0060, tz: -5 },
+      'toronto': { lat: 43.6532, lng: -79.3832, tz: -5 },
+      'chicago': { lat: 41.8781, lng: -87.6298, tz: -6 },
+      'los angeles': { lat: 34.0522, lng: -118.2437, tz: -8 }
+    };
+    const METHOD_ANGLES = {
+      1: { fajr: 18, isha: 18 },
+      2: { fajr: 15, isha: 15 },
+      3: { fajr: 18, isha: 17 },
+      4: { fajr: 18.5, ishaMin: 90 },
+      5: { fajr: 19.5, isha: 17.5 },
+      8: { fajr: 19.5, ishaMin: 90 },
+      9: { fajr: 18, isha: 17.5 },
+      10: { fajr: 18, ishaMin: 90 },
+      11: { fajr: 20, isha: 18 },
+      13: { fajr: 18, isha: 17 },
+      15: { fajr: 18, isha: 18 },
+      16: { fajr: 18.2, isha: 18.2 },
+      17: { fajr: 20, isha: 18 },
+      20: { fajr: 20, isha: 18 }
+    };
+
+    function computeOfflinePrayerTimes(iso, loc) {
+      const [y, m, d] = iso.split('-').map(Number);
+      let lat = 25.2854, lng = 51.5310, tz = 3;
+      if (loc.mode === 'gps' && loc.lat != null && loc.lng != null) {
+        lat = Number(loc.lat);
+        lng = Number(loc.lng);
+        tz = -new Date(y, m - 1, d).getTimezoneOffset() / 60;
+      } else {
+        const key = String(loc.city || 'doha').trim().toLowerCase();
+        const hit = FALLBACK_CITY_COORDS[key] || FALLBACK_CITY_COORDS['doha'];
+        lat = hit.lat; lng = hit.lng; tz = hit.tz;
+      }
+      const rad = Math.PI / 180;
+      const deg = 180 / Math.PI;
+      // Julian day at 12:00 UTC
+      const a = Math.floor((14 - m) / 12);
+      const yy = y + 4800 - a;
+      const mm = m + 12 * a - 3;
+      const jd = d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+      const D = jd - 2451545.0;
+      const g = (357.529 + 0.98560028 * D) % 360;
+      const q = (280.459 + 0.98564736 * D) % 360;
+      const L = (q + 1.915 * Math.sin(g * rad) + 0.020 * Math.sin(2 * g * rad)) % 360;
+      const e = 23.439 - 0.00000036 * D;
+      const RA = Math.atan2(Math.cos(e * rad) * Math.sin(L * rad), Math.cos(L * rad)) * deg / 15;
+      const decl = Math.asin(Math.sin(e * rad) * Math.sin(L * rad)) * deg;
+      let EqT = (q / 15) - ((RA % 24 + 24) % 24);
+      if (EqT > 12) EqT -= 24;
+      if (EqT < -12) EqT += 24;
+
+      const dhuhr = 12 + tz - lng / 15 - EqT;
+      const hourAngle = (angle) => {
+        const num = -Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad);
+        const den = Math.cos(lat * rad) * Math.cos(decl * rad);
+        const cosH = Math.max(-1, Math.min(1, num / den));
+        return Math.acos(cosH) * deg / 15;
+      };
+      const params = METHOD_ANGLES[Number(loc.method)] || METHOD_ANGLES[10];
+      const fajr = dhuhr - hourAngle(params.fajr);
+      const maghrib = dhuhr + hourAngle(0.833);
+      const shadowFactor = Number(loc.school) === 1 ? 2 : 1; // 1=Hanafi, 0=Shafi'i
+      const asrAngle = -Math.atan(1 / (shadowFactor + Math.tan(Math.abs(lat - decl) * rad))) * deg;
+      const asr = dhuhr + hourAngle(asrAngle);
+      const isha = params.ishaMin ? (maghrib + params.ishaMin / 60) : (dhuhr + hourAngle(params.isha));
+
+      const toHHMM = (h) => {
+        const norm = ((h % 24) + 24) % 24;
+        const hh = Math.floor(norm);
+        const mi = Math.round((norm - hh) * 60);
+        const fH = (hh + (mi === 60 ? 1 : 0)) % 24;
+        const fM = mi === 60 ? 0 : mi;
+        return `${String(fH).padStart(2, '0')}:${String(fM).padStart(2, '0')}`;
+      };
+      return {
+        Fajr: toHHMM(fajr),
+        Dhuhr: toHHMM(dhuhr),
+        Asr: toHHMM(asr),
+        Maghrib: toHHMM(maghrib),
+        Isha: toHHMM(isha),
+        _estimated: true
+      };
+    }
+
+    async function fetchPrayerTimesForDate(iso) {
+      const loc = state.settings.prayerLoc;
+      const cacheKey = `${iso}|${loc.mode}|${loc.mode === 'gps' ? `${Number(loc.lat).toFixed(2)},${Number(loc.lng).toFixed(2)}` : `${loc.city},${loc.country}`}|m${loc.method}|s${loc.school}`;
+      const cache = getTimingsCache();
+      if (cache[cacheKey]) return cache[cacheKey];
+
+      const dStr = isoToAladhanDate(iso);
+      let url = '';
+      if (loc.mode === 'gps' && loc.lat != null && loc.lng != null) {
+        url = `https://api.aladhan.com/v1/timings/${dStr}?latitude=${encodeURIComponent(loc.lat)}&longitude=${encodeURIComponent(loc.lng)}&method=${encodeURIComponent(loc.method)}&school=${encodeURIComponent(loc.school)}`;
+      } else {
+        url = `https://api.aladhan.com/v1/timingsByCity/${dStr}?city=${encodeURIComponent(loc.city || 'Doha')}&country=${encodeURIComponent(loc.country || 'Qatar')}&method=${encodeURIComponent(loc.method)}&school=${encodeURIComponent(loc.school)}`;
+      }
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Could not reach Aladhan prayer times');
+      const json = await res.json();
+      if (json.code !== 200 || !json.data || !json.data.timings) {
+        throw new Error('Location not recognized');
+      }
+      const t = json.data.timings;
+      const clean = {
+        Fajr: String(t.Fajr || '').split(' ')[0],
+        Dhuhr: String(t.Dhuhr || '').split(' ')[0],
+        Asr: String(t.Asr || '').split(' ')[0],
+        Maghrib: String(t.Maghrib || '').split(' ')[0],
+        Isha: String(t.Isha || '').split(' ')[0]
+      };
+      setTimingsCache(cacheKey, clean);
+      return clean;
+    }
+
+    async function refreshPrayerTimes() {
+      state.prayerTimesError = '';
+      const todayISO = getTodayISO();
+      try {
+        const [selTimes, todayTimes] = await Promise.all([
+          fetchPrayerTimesForDate(state.selectedDate),
+          state.selectedDate === todayISO ? Promise.resolve(null) : fetchPrayerTimesForDate(todayISO)
+        ]);
+        state.prayerTimes = selTimes;
+        state.todayPrayerTimes = state.selectedDate === todayISO ? selTimes : todayTimes;
+      } catch (err) {
+        const loc = state.settings.prayerLoc;
+        state.prayerTimes = computeOfflinePrayerTimes(state.selectedDate, loc);
+        state.todayPrayerTimes = state.selectedDate === todayISO ? state.prayerTimes : computeOfflinePrayerTimes(todayISO, loc);
+        state.prayerTimesError = '';
+      }
+      renderSalah();
+      updateCountdownUI();
+    }
+
+    function getNextPrayerInfo() {
+      const timings = state.todayPrayerTimes;
+      if (!timings) return null;
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+      for (let i = 0; i < PRAYERS.length; i++) {
+        const p = PRAYERS[i];
+        const tStr = timings[p.id];
+        if (!tStr) continue;
+        const [hh, mm] = tStr.split(':').map(Number);
+        const pSecs = hh * 3600 + mm * 60;
+        if (pSecs > nowSecs) {
+          return { prayer: p, timeStr: tStr, diffSecs: pSecs - nowSecs, isTomorrow: false };
+        }
+      }
+      // After Isha -> next is tomorrow's Fajr
+      const fajrStr = timings.Fajr;
+      if (fajrStr) {
+        const [hh, mm] = fajrStr.split(':').map(Number);
+        const tomorrowSecs = 24 * 3600 + hh * 3600 + mm * 60;
+        return { prayer: PRAYERS[0], timeStr: fajrStr, diffSecs: tomorrowSecs - nowSecs, isTomorrow: true };
+      }
+      return null;
+    }
+
+    function updateCountdownUI() {
+      const headlineEl = document.getElementById('next-prayer-headline');
+      const countEl = document.getElementById('next-prayer-countdown');
+      const kickerEl = document.getElementById('next-prayer-kicker');
+      if (!headlineEl || !countEl) return;
+
+      if (state.prayerTimesError && !state.todayPrayerTimes) {
+        kickerEl.textContent = 'Prayer Times';
+        headlineEl.textContent = 'Location needed';
+        countEl.textContent = state.prayerTimesError;
+        return;
+      }
+
+      const info = getNextPrayerInfo();
+      if (!info) {
+        kickerEl.textContent = 'Live Prayer Times';
+        headlineEl.textContent = 'Loading Adhan times…';
+        countEl.textContent = 'Connecting to Aladhan…';
+        return;
+      }
+
+      const hrs = Math.floor(info.diffSecs / 3600);
+      const mins = Math.floor((info.diffSecs % 3600) / 60);
+      const secs = info.diffSecs % 60;
+      const parts = [];
+      if (hrs > 0) parts.push(`${hrs}h`);
+      parts.push(`${mins}m`);
+      parts.push(`${String(secs).padStart(2, '0')}s`);
+
+      kickerEl.textContent = info.isTomorrow ? t('next_prayer_tomorrow') : t('upcoming_prayer');
+      headlineEl.textContent = `${tPrayer(info.prayer.id)} · ${format24To12(info.timeStr)}`;
+      countEl.textContent = t('adhan_in', { t: parts.join(' ') });
+    }
+
+    function startCountdownLoop() {
+      if (countdownTimerId) clearInterval(countdownTimerId);
+      countdownTimerId = setInterval(updateCountdownUI, 1000);
+    }
+
+    // =========================================================================
+    // 5. CALCULATIONS & STREAKS
+    // =========================================================================
+    function computeStreak() {
+      const isCompleteDay = (iso) => {
+        const day = state.salahLogs[iso];
+        if (!day) return false;
+        return PRAYERS.every((p) => day[p.id] && Boolean(day[p.id].status));
+      };
+      let cursor = getTodayISO();
+      let streak = 0;
+      if (!isCompleteDay(cursor)) cursor = shiftDate(cursor, -1);
+      while (isCompleteDay(cursor)) {
+        streak += 1;
+        cursor = shiftDate(cursor, -1);
+        if (streak > 3650) break;
+      }
+      return streak;
+    }
+
+    function computeSalahForDates(datesList) {
+      const byPrayer = {};
+      PRAYERS.forEach((p) => { byPrayer[p.id] = { ontime: 0, jamat: 0, qaza: 0, excused: 0, pastQaza: 0 }; });
+      const grand = { ontime: 0, jamat: 0, qaza: 0, excused: 0, pastQaza: 0 };
+
+      datesList.forEach((iso) => {
+        const day = state.salahLogs[iso];
+        if (!day) return;
+        PRAYERS.forEach((p) => {
+          const e = day[p.id];
+          if (!e) return;
+          if (e.status === 'ontime') { byPrayer[p.id].ontime += 1; grand.ontime += 1; }
+          else if (e.status === 'jamat') {
+            byPrayer[p.id].ontime += 1; byPrayer[p.id].jamat += 1;
+            grand.ontime += 1; grand.jamat += 1;
+          } else if (e.status === 'qaza') { byPrayer[p.id].qaza += 1; grand.qaza += 1; }
+          else if (e.status === 'excused') { byPrayer[p.id].excused += 1; grand.excused += 1; }
+          if (e.pastQaza) { byPrayer[p.id].pastQaza += 1; grand.pastQaza += 1; }
+        });
+      });
+      return { byPrayer, grand };
+    }
+
+    function computeSalahFiltered(yearsArr, monthsArr) {
+      const ySet = new Set(yearsArr.map(String));
+      const mSet = new Set(monthsArr.map((m) => String(m).padStart(2, '0')));
+      const dates = Object.keys(state.salahLogs).filter((d) => ySet.has(d.slice(0, 4)) && mSet.has(d.slice(5, 7)));
+      return computeSalahForDates(dates);
+    }
+
+    // =========================================================================
+    // 6. ACTIONS
+    // =========================================================================
+    function applyTheme() {
+      const isDark = state.settings.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isDark ? '#091310' : '#FAF8F3');
+    }
+
+    function setPrayerStatus(prayerId, newStatus) {
+      if (state.selectedDate > getTodayISO()) return;
+      if (!state.salahLogs[state.selectedDate]) state.salahLogs[state.selectedDate] = {};
+      const existing = state.salahLogs[state.selectedDate][prayerId] || { status: '', pastQaza: false };
+      const toggled = existing.status === newStatus ? '' : newStatus;
+      if (!toggled && !existing.pastQaza) delete state.salahLogs[state.selectedDate][prayerId];
+      else state.salahLogs[state.selectedDate][prayerId] = { status: toggled, pastQaza: existing.pastQaza };
+      saveAll();
+      render();
+    }
+
+    function togglePastQaza(prayerId) {
+      if (state.selectedDate > getTodayISO()) return;
+      if (!state.salahLogs[state.selectedDate]) state.salahLogs[state.selectedDate] = {};
+      const existing = state.salahLogs[state.selectedDate][prayerId] || { status: '', pastQaza: false };
+      const nextPast = !existing.pastQaza;
+      if (!existing.status && !nextPast) delete state.salahLogs[state.selectedDate][prayerId];
+      else state.salahLogs[state.selectedDate][prayerId] = { status: existing.status, pastQaza: nextPast };
+      saveAll();
+      render();
+    }
+
+    function triggerTasbeehRipple() {
+      const r = document.getElementById('tasbeeh-ripple');
+      if (!r) return;
+      r.classList.remove('ripple-active');
+      void r.offsetWidth;
+      r.classList.add('ripple-active');
+    }
+
+    function addDarood(amount) {
+      if (state.selectedDate > getTodayISO()) return;
+      const n = Number(amount);
+      if (!Number.isFinite(n) || n <= 0) return;
+      const current = Number(state.daroodLogs[state.selectedDate]) || 0;
+      state.daroodLogs[state.selectedDate] = current + n;
+      state.lastDaroodDelta = { date: state.selectedDate, prevValue: current };
+      triggerTasbeehRipple();
+      saveAll();
+      render();
+    }
+
+    function setDaroodExact(val) {
+      if (state.selectedDate > getTodayISO()) return;
+      const n = Math.floor(Number(val));
+      if (!Number.isFinite(n) || n < 0) return;
+      const current = Number(state.daroodLogs[state.selectedDate]) || 0;
+      state.daroodLogs[state.selectedDate] = n;
+      state.lastDaroodDelta = { date: state.selectedDate, prevValue: current };
+      saveAll();
+      render();
+    }
+
+    function undoLastDarood() {
+      if (!state.lastDaroodDelta || state.lastDaroodDelta.date !== state.selectedDate) return;
+      state.daroodLogs[state.selectedDate] = state.lastDaroodDelta.prevValue;
+      state.lastDaroodDelta = null;
+      saveAll();
+      render();
+    }
+
+    // =========================================================================
+    // 7. RENDERING
+    // =========================================================================
+    function renderSalah() {
+      const loc = state.settings.prayerLoc;
+      const fiqhShort = Number(loc.school) === 1 ? t('fiqh_hanafi') : t('fiqh_shafii');
+      const cityShort = (loc.label || loc.city || 'Location').split(',')[0];
+      document.getElementById('hero-location-label').textContent = `${cityShort} · ${fiqhShort}`;
+
+      const dayLog = state.salahLogs[state.selectedDate] || {};
+      const { grand } = computeSalahForDates([state.selectedDate]);
+      const loggedCount = PRAYERS.filter((p) => dayLog[p.id] && Boolean(dayLog[p.id].status)).length;
+
+      document.getElementById('hero-ontime').textContent = grand.ontime;
+      document.getElementById('hero-jamat').textContent = grand.jamat;
+      document.getElementById('hero-qaza').textContent = grand.qaza;
+      document.getElementById('salah-ring-text').textContent = `${loggedCount}/5`;
+
+      const circumference = 201.06;
+      document.getElementById('salah-ring-circle').style.strokeDashoffset = String(circumference - (loggedCount / 5) * circumference);
+
+      const pqPill = document.getElementById('salah-past-qaza-pill');
+      if (state.settings.showPastQaza && grand.pastQaza > 0) {
+        pqPill.textContent = t('missed_made_up_pill', { n: grand.pastQaza });
+        pqPill.classList.remove('hidden');
+      } else {
+        pqPill.classList.add('hidden');
+      }
+
+      // Clear, respectful, localized Islamic wordings
+      const statuses = [
+        { id: 'ontime', label: t('st_ontime'), sub: t('st_ontime_sub'), active: 'bg-emerald-700 text-white border-emerald-700 shadow-sm' },
+        { id: 'jamat', label: t('st_jamat'), sub: t('st_jamat_sub'), active: 'bg-teal-700 text-white border-teal-700 shadow-sm' },
+        { id: 'qaza', label: t('st_qaza'), sub: t('st_qaza_sub'), active: 'bg-amber-600 text-white border-amber-600 shadow-sm' }
+      ];
+      if (state.settings.showExcused) {
+        statuses.push({ id: 'excused', label: t('st_excused'), sub: t('st_excused_sub'), active: 'bg-slate-600 text-white border-slate-600 shadow-sm' });
+      }
+
+      const badgeLabelMap = {
+        ontime: t('badge_ontime'),
+        jamat: t('badge_jamat'),
+        qaza: t('badge_qaza'),
+        excused: t('badge_excused')
+      };
+      const badgeStyleMap = {
+        ontime: 'bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/20',
+        jamat: 'bg-teal-600/10 text-teal-700 dark:text-teal-300 border-teal-600/20',
+        qaza: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25',
+        excused: 'bg-slate-500/15 text-sub border-soft'
+      };
+
+      const isToday = state.selectedDate === getTodayISO();
+      const nextInfo = isToday ? getNextPrayerInfo() : null;
+      const nextPrayerId = nextInfo && !nextInfo.isTomorrow ? nextInfo.prayer.id : null;
+
+      const listEl = document.getElementById('prayer-list');
+      listEl.innerHTML = PRAYERS.map((p) => {
+        const entry = dayLog[p.id] || { status: '', pastQaza: false };
+        const st = entry.status;
+        const badgeText = st ? badgeLabelMap[st] : t('pending');
+        const badgeCls = st ? badgeStyleMap[st] : 'surface-subtle text-dim';
+        const adhanTime = state.prayerTimes && state.prayerTimes[p.id] ? format24To12(state.prayerTimes[p.id]) : '';
+        const isNext = p.id === nextPrayerId;
+
+        const gridCols = statuses.length === 4 ? 'grid-cols-2' : 'grid-cols-3';
+        const buttonsHtml = statuses.map((opt) => {
+          const isAct = st === opt.id;
+          return `
+            <button
+              type="button"
+              data-prayer="${p.id}"
+              data-status="${opt.id}"
+              class="tap-btn py-2 px-2 rounded-xl border text-center leading-tight ${
+                isAct ? opt.active : 'surface-subtle text-main hover:border-emerald-500'
+              }"
+            >
+              <div class="text-xs font-semibold">${opt.label}</div>
+              <div class="text-[10px] ${isAct ? 'text-white/80' : 'text-dim'} mt-0.5">${opt.sub}</div>
+            </button>
+          `;
+        }).join('');
+
+        const pqRowHtml = state.settings.showPastQaza
+          ? `<div class="mt-2 pt-2 border-t border-soft flex items-center justify-between">
+              <span class="text-[11px] text-dim">${t('qada_question', { prayer: tPrayer(p.id) })}</span>
+              <button
+                type="button"
+                data-past-qaza="${p.id}"
+                class="tap-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg border ${
+                  entry.pastQaza
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                    : 'surface-subtle text-sub hover:border-indigo-400'
+                }"
+              >
+                ${entry.pastQaza ? t('made_up_qada_done') : t('made_up_qada')}
+              </button>
+            </div>`
+          : '';
+
+        return `
+          <div class="surface-card rounded-2xl p-3.5 shadow-sm ${isNext ? 'next-prayer-card' : ''}">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <h4 class="text-base font-bold text-main">${tPrayer(p.id)}</h4>
+                ${getLangCode() === 'ar' ? '' : `<span class="font-arabic text-base text-emerald-700 dark:text-emerald-400 leading-none">${p.arabic}</span>`}
+                ${adhanTime ? `<span class="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md">${adhanTime}</span>` : ''}
+                ${isNext ? `<span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">${t('next_badge')}</span>` : ''}
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${badgeCls}">
+                ${badgeText}
+              </span>
+            </div>
+            <div class="grid ${gridCols} gap-1.5">
+              ${buttonsHtml}
+            </div>
+            ${pqRowHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDhikr() {
+      const dailyGoal = Math.max(1, Number(state.settings.dailyGoal) || 2000);
+      const daysInMonth = getDaysInMonthFor(state.selectedDate);
+      const monthlyGoal = dailyGoal * daysInMonth;
+      const perPrayer = Math.round(dailyGoal / 5);
+      const weeklyGoal = dailyGoal * 7;
+
+      const todayCount = Number(state.daroodLogs[state.selectedDate]) || 0;
+      const remainingToday = Math.max(0, dailyGoal - todayCount);
+      const extraToday = Math.max(0, todayCount - dailyGoal);
+      const pctToday = Math.round((todayCount / dailyGoal) * 100);
+
+      const weekDates = getWeekDatesFor(state.selectedDate, Number(state.settings.weekStart) || 0);
+      const weekTotal = weekDates.reduce((sum, d) => sum + (Number(state.daroodLogs[d]) || 0), 0);
+      const weekRemaining = Math.max(0, weeklyGoal - weekTotal);
+
+      const monthPrefix = state.selectedDate.slice(0, 7);
+      const monthTotal = Object.keys(state.daroodLogs)
+        .filter((d) => d.startsWith(monthPrefix))
+        .reduce((sum, d) => sum + (Number(state.daroodLogs[d]) || 0), 0);
+      const monthPct = Math.round((monthTotal / monthlyGoal) * 100);
+
+      document.getElementById('darood-today-count').textContent = fmtNum(todayCount);
+      document.getElementById('darood-goal-label').textContent = `/ ${fmtNum(dailyGoal)}`;
+      document.getElementById('darood-pct-badge').textContent = t('pct_of_goal', { n: pctToday });
+      document.getElementById('darood-progress-bar').style.width = `${Math.min(100, pctToday)}%`;
+
+      const perPrayerBtn = document.getElementById('darood-per-prayer-btn');
+      perPrayerBtn.dataset.daroodAdd = String(perPrayer);
+      perPrayerBtn.textContent = `+${fmtNum(perPrayer)}`;
+      document.getElementById('darood-prayer-hint').textContent =
+        t('prayer_share_hint', { p: fmtNum(perPrayer), g: fmtNum(dailyGoal) });
+
+      document.getElementById('darood-remaining-day').textContent = fmtNum(remainingToday);
+      document.getElementById('darood-extra-day').textContent = fmtNum(extraToday);
+      document.getElementById('darood-week-card-title').textContent = Number(state.settings.weekStart) === 1 ? t('this_week_mon') : t('this_week_sun');
+      document.getElementById('darood-week-total').textContent = fmtNum(weekTotal);
+      document.getElementById('darood-week-remaining').textContent =
+        weekRemaining > 0 ? t('left_of', { r: fmtNum(weekRemaining), g: fmtNum(weeklyGoal) }) : t('weekly_reached');
+
+      document.getElementById('darood-month-card-title').textContent = t('this_month_d', { d: daysInMonth });
+      document.getElementById('darood-month-total').textContent = fmtNum(monthTotal);
+      document.getElementById('darood-month-target').textContent = t('pct_of_val', { p: monthPct, v: fmtNum(monthlyGoal) });
+
+      const undoBtn = document.getElementById('darood-undo-btn');
+      const canUndo = Boolean(state.lastDaroodDelta && state.lastDaroodDelta.date === state.selectedDate);
+      undoBtn.disabled = !canUndo;
+      undoBtn.classList.toggle('opacity-40', !canUndo);
+    }
+
+    function renderSalahInsights() {
+      const todayISO = getTodayISO();
+      const curYearNum = Number(todayISO.slice(0, 4));
+      const weekStart = Number(state.settings.weekStart) || 0;
+      state.namazSummaryDate = clampToToday(state.namazSummaryDate);
+
+      const activeM = 'px-2.5 py-1 rounded-lg bg-emerald-700 text-white shadow-sm';
+      const idleM = 'px-2.5 py-1 rounded-lg text-sub';
+      document.getElementById('namaz-mode-day-btn').className = state.namazBreakdownMode === 'day' ? activeM : idleM;
+      document.getElementById('namaz-mode-week-btn').className = state.namazBreakdownMode === 'week' ? activeM : idleM;
+      document.getElementById('namaz-mode-month-btn').className = state.namazBreakdownMode === 'month' ? activeM : idleM;
+
+      const isMonthMode = state.namazBreakdownMode === 'month';
+      document.getElementById('namaz-monthyear-controls').classList.toggle('hidden', !isMonthMode);
+      document.getElementById('namaz-period-nav').classList.toggle('hidden', isMonthMode);
+
+      const picker = document.getElementById('namaz-period-picker');
+      picker.max = todayISO;
+      picker.value = state.namazSummaryDate;
+
+      const selYr = Number(state.selectedDate.slice(0, 4));
+      const yPool = new Set([...state.namazAvailableYears, ...state.namazFilterYears, selYr]);
+      Object.keys(state.salahLogs).forEach((d) => { const y = Number(d.slice(0, 4)); if (Number.isFinite(y)) yPool.add(y); });
+      state.namazAvailableYears = Array.from(yPool).sort((a, b) => a - b);
+
+      const nextYrBtn = document.getElementById('namaz-next-year-btn');
+      const atMaxYr = Math.max(...state.namazAvailableYears) >= curYearNum;
+      nextYrBtn.disabled = atMaxYr;
+      nextYrBtn.classList.toggle('opacity-40', atMaxYr);
+
+      document.getElementById('namaz-year-pills').innerHTML = state.namazAvailableYears.map((yr) => {
+        const act = state.namazFilterYears.includes(yr);
+        return `<button type="button" data-namaz-year="${yr}" class="tap-btn h-7 px-2.5 rounded-lg text-xs font-semibold border ${act ? 'bg-emerald-700 text-white border-emerald-700' : 'surface-subtle text-sub'}">${yr}</button>`;
+      }).join('');
+
+      document.getElementById('namaz-month-pills').innerHTML = MONTH_NAMES.map((mName, idx) => {
+        const mNum = idx + 1;
+        const act = state.namazFilterMonths.includes(mNum);
+        return `<button type="button" data-namaz-month="${mNum}" class="tap-btn py-1.5 rounded-lg text-[11px] font-semibold border ${act ? 'bg-emerald-700 text-white border-emerald-700' : 'surface-subtle text-sub'}">${mName}</button>`;
+      }).join('');
+
+      const nextPeriodBtn = document.getElementById('namaz-period-next-btn');
+      let result;
+      if (state.namazBreakdownMode === 'day') {
+        const dt = parseISOToLocalDate(state.namazSummaryDate);
+        const lbl = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('namaz-breakdown-label').textContent = state.namazSummaryDate === todayISO ? `Today · ${lbl}` : lbl;
+        const atLatest = state.namazSummaryDate >= todayISO;
+        nextPeriodBtn.disabled = atLatest;
+        nextPeriodBtn.classList.toggle('opacity-40', atLatest);
+        result = computeSalahForDates([state.namazSummaryDate]);
+      } else if (state.namazBreakdownMode === 'week') {
+        const wDates = getWeekDatesFor(state.namazSummaryDate, weekStart);
+        const fmtS = (iso) => parseISOToLocalDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        document.getElementById('namaz-breakdown-label').textContent = `Week: ${fmtS(wDates[0])} – ${fmtS(wDates[6])}`;
+        const atLatestW = wDates[0] >= getWeekDatesFor(todayISO, weekStart)[0];
+        nextPeriodBtn.disabled = atLatestW;
+        nextPeriodBtn.classList.toggle('opacity-40', atLatestW);
+        result = computeSalahForDates(wDates);
+      } else {
+        const mText = state.namazFilterMonths.length === 12 ? 'All 12 months' : state.namazFilterMonths.map((m) => MONTH_NAMES[m - 1]).join(', ');
+        const yText = [...state.namazFilterYears].sort((a, b) => a - b).join(', ');
+        document.getElementById('namaz-breakdown-label').textContent = `${mText} · ${yText}`;
+        result = computeSalahFiltered(state.namazFilterYears, state.namazFilterMonths);
+      }
+
+      const { byPrayer, grand } = result;
+      const showPQ = state.settings.showPastQaza;
+      document.getElementById('th-pqaza').classList.toggle('hidden', !showPQ);
+
+      document.getElementById('salah-summary-body').innerHTML = PRAYERS.map((p) => {
+        const r = byPrayer[p.id];
+        return `
+          <tr>
+            <td class="py-2.5 pr-2 font-semibold text-main">${p.label}</td>
+            <td class="py-2.5 px-1.5 text-center font-semibold text-emerald-600">${r.ontime}</td>
+            <td class="py-2.5 px-1.5 text-center font-semibold text-teal-600">${r.jamat}</td>
+            <td class="py-2.5 px-1.5 text-center font-semibold text-amber-600">${r.qaza}</td>
+            <td class="py-2.5 pl-1.5 text-center font-semibold text-indigo-500 ${showPQ ? '' : 'hidden'}">${r.pastQaza}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('salah-summary-foot').innerHTML = `
+        <tr class="surface-subtle">
+          <td class="py-2.5 pr-2 text-main">Total</td>
+          <td class="py-2.5 px-1.5 text-center text-emerald-600">${grand.ontime}</td>
+          <td class="py-2.5 px-1.5 text-center text-teal-600">${grand.jamat}</td>
+          <td class="py-2.5 px-1.5 text-center text-amber-600">${grand.qaza}</td>
+          <td class="py-2.5 pl-1.5 text-center text-indigo-500 ${showPQ ? '' : 'hidden'}">${grand.pastQaza}</td>
+        </tr>
+      `;
+
+      if (typeof Chart !== 'undefined' && state.activeTab === 'insights' && state.insightsTab === 'salah') {
+        const ctx = document.getElementById('salah-chart').getContext('2d');
+        const isDark = state.settings.theme === 'dark';
+        const tickColor = isDark ? '#A7B9B3' : '#4D5F59';
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+        if (salahChartInstance) salahChartInstance.destroy();
+        salahChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: PRAYERS.map((p) => p.label),
+            datasets: [
+              { label: 'On Time', data: PRAYERS.map((p) => byPrayer[p.id].ontime), backgroundColor: '#059669', borderRadius: 5 },
+              { label: "Jama'ah", data: PRAYERS.map((p) => byPrayer[p.id].jamat), backgroundColor: '#0D9488', borderRadius: 5 },
+              { label: 'Qada', data: PRAYERS.map((p) => byPrayer[p.id].qaza), backgroundColor: '#D97706', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { precision: 0, color: tickColor, font: { size: 11 } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderDhikrInsights() {
+      const todayISO = getTodayISO();
+      const curYearNum = Number(todayISO.slice(0, 4));
+      const dailyGoal = Math.max(1, Number(state.settings.dailyGoal) || 2000);
+      const weekStart = Number(state.settings.weekStart) || 0;
+      const scope = state.daroodSummaryScope;
+      state.daroodSummaryDate = clampToToday(state.daroodSummaryDate);
+
+      const actCls = 'px-2 py-1 rounded-lg bg-emerald-700 text-white shadow-sm';
+      const idleCls = 'px-2 py-1 rounded-lg text-sub';
+      document.getElementById('darood-scope-days-btn').className = scope === 'days' ? actCls : idleCls;
+      document.getElementById('darood-scope-weeks-btn').className = scope === 'weeks' ? actCls : idleCls;
+      document.getElementById('darood-scope-months-btn').className = scope === 'months' ? actCls : idleCls;
+      document.getElementById('darood-scope-years-btn').className = scope === 'years' ? actCls : idleCls;
+
+      const isDayOrWeek = scope === 'days' || scope === 'weeks';
+      document.getElementById('darood-year-selector-wrap').classList.toggle('hidden', isDayOrWeek);
+      document.getElementById('darood-period-nav').classList.toggle('hidden', !isDayOrWeek);
+
+      const picker = document.getElementById('darood-period-picker');
+      picker.max = todayISO;
+      picker.value = state.daroodSummaryDate;
+
+      const selYear = Number(state.selectedDate.slice(0, 4));
+      const yPool = new Set([...state.daroodAvailableYears, ...state.daroodFilterYears, selYear]);
+      Object.keys(state.daroodLogs).forEach((d) => { const y = Number(d.slice(0, 4)); if (Number.isFinite(y) && (Number(state.daroodLogs[d]) || 0) > 0) yPool.add(y); });
+      state.daroodAvailableYears = Array.from(yPool).sort((a, b) => a - b);
+
+      const nextYrBtn = document.getElementById('darood-next-year-btn');
+      const atMaxYr = Math.max(...state.daroodAvailableYears) >= curYearNum;
+      nextYrBtn.disabled = atMaxYr;
+      nextYrBtn.classList.toggle('opacity-40', atMaxYr);
+
+      document.getElementById('darood-year-pills').innerHTML = state.daroodAvailableYears.map((yr) => {
+        const act = state.daroodFilterYears.includes(yr);
+        return `<button type="button" data-darood-year="${yr}" class="tap-btn h-7 px-2.5 rounded-lg text-xs font-semibold border ${act ? 'bg-emerald-700 text-white border-emerald-700' : 'surface-subtle text-sub'}">${yr}</button>`;
+      }).join('');
+
+      const headEl = document.getElementById('darood-summary-head');
+      const bodyEl = document.getElementById('darood-summary-body');
+      const footEl = document.getElementById('darood-summary-foot');
+      const subEl = document.getElementById('darood-summary-subtitle');
+      const nextPeriodBtn = document.getElementById('darood-period-next-btn');
+
+      let chartLabels = [], chartRecited = [], chartGoals = [];
+
+      if (scope === 'days') {
+        const weekDates = getWeekDatesFor(state.daroodSummaryDate, weekStart);
+        const fmtS = (iso) => parseISOToLocalDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        subEl.textContent = `Week ${fmtS(weekDates[0])} – ${fmtS(weekDates[6])} · ${state.daroodSelectedDays.length}d selected`;
+        const atLatest = weekDates[0] >= getWeekDatesFor(todayISO, weekStart)[0];
+        nextPeriodBtn.disabled = atLatest;
+        nextPeriodBtn.classList.toggle('opacity-40', atLatest);
+
+        headEl.innerHTML = `<th class="py-2 pr-2">Day</th><th class="py-2 px-1.5 text-right text-emerald-600">Recited</th><th class="py-2 px-1.5 text-right">Goal</th><th class="py-2 pl-1.5 text-right text-teal-600">Done</th>`;
+        let selR = 0, selG = 0;
+
+        bodyEl.innerHTML = weekDates.map((iso, idx) => {
+          const dt = parseISOToLocalDate(iso);
+          const lbl = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+          const cnt = Number(state.daroodLogs[iso]) || 0;
+          const pct = Math.round((cnt / dailyGoal) * 100);
+          const chk = state.daroodSelectedDays.includes(idx);
+          if (chk) { selR += cnt; selG += dailyGoal; }
+          chartLabels.push(dt.toLocaleDateString('en-US', { weekday: 'short' }));
+          chartRecited.push(cnt);
+          chartGoals.push(dailyGoal);
+          return `<tr data-darood-day-row="${idx}" class="cursor-pointer ${chk ? '' : 'opacity-45'}"><td class="py-2 pr-2 font-semibold text-main"><span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded border text-[10px] ${chk ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-soft text-transparent'}">&#10003;</span><span>${lbl}</span></span></td><td class="py-2 px-1.5 text-right font-semibold ${cnt > 0 ? 'text-emerald-600' : 'text-dim'}">${fmtNum(cnt)}</td><td class="py-2 px-1.5 text-right text-sub">${fmtNum(dailyGoal)}</td><td class="py-2 pl-1.5 text-right font-semibold text-teal-600">${pct}%</td></tr>`;
+        }).join('');
+
+        const sPct = selG > 0 ? Math.round((selR / selG) * 100) : 0;
+        footEl.innerHTML = `<tr class="surface-subtle"><td class="py-2.5 pr-2 text-main">Selected (${state.daroodSelectedDays.length}d)</td><td class="py-2.5 px-1.5 text-right text-emerald-600">${fmtNum(selR)}</td><td class="py-2.5 px-1.5 text-right text-sub">${fmtNum(selG)}</td><td class="py-2.5 pl-1.5 text-right text-teal-600">${sPct}%</td></tr>`;
+      } else if (scope === 'weeks') {
+        const weeks = getMonthWeeksFor(state.daroodSummaryDate, weekStart);
+        const dtSel = parseISOToLocalDate(state.daroodSummaryDate);
+        const validSel = state.daroodSelectedWeeks.filter((i) => i < weeks.length);
+        subEl.textContent = `${dtSel.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} · ${validSel.length}w selected`;
+        const atLatestM = state.daroodSummaryDate.slice(0, 7) >= todayISO.slice(0, 7);
+        nextPeriodBtn.disabled = atLatestM;
+        nextPeriodBtn.classList.toggle('opacity-40', atLatestM);
+
+        headEl.innerHTML = `<th class="py-2 pr-2">Week</th><th class="py-2 px-1.5 text-right text-emerald-600">Recited</th><th class="py-2 px-1.5 text-right">Goal</th><th class="py-2 pl-1.5 text-right text-teal-600">Done</th>`;
+        let selR = 0, selG = 0;
+
+        bodyEl.innerHTML = weeks.map((wk, idx) => {
+          const wR = wk.dates.reduce((s, d) => s + (Number(state.daroodLogs[d]) || 0), 0);
+          const wG = dailyGoal * 7;
+          const pct = Math.round((wR / wG) * 100);
+          const chk = validSel.includes(idx);
+          if (chk) { selR += wR; selG += wG; }
+          chartLabels.push(`W${idx + 1}`);
+          chartRecited.push(wR);
+          chartGoals.push(wG);
+          return `<tr data-darood-week-row="${idx}" class="cursor-pointer ${chk ? '' : 'opacity-45'}"><td class="py-2.5 pr-2 font-semibold text-main"><span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded border text-[10px] ${chk ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-soft text-transparent'}">&#10003;</span><span>W${idx + 1}</span><span class="text-[11px] font-normal text-dim">(${wk.label})</span></span></td><td class="py-2.5 px-1.5 text-right font-semibold ${wR > 0 ? 'text-emerald-600' : 'text-dim'}">${fmtNum(wR)}</td><td class="py-2.5 px-1.5 text-right text-sub">${fmtNum(wG)}</td><td class="py-2.5 pl-1.5 text-right font-semibold text-teal-600">${pct}%</td></tr>`;
+        }).join('');
+
+        const sPct = selG > 0 ? Math.round((selR / selG) * 100) : 0;
+        footEl.innerHTML = `<tr class="surface-subtle"><td class="py-2.5 pr-2 text-main">Selected (${validSel.length}w)</td><td class="py-2.5 px-1.5 text-right text-emerald-600">${fmtNum(selR)}</td><td class="py-2.5 px-1.5 text-right text-sub">${fmtNum(selG)}</td><td class="py-2.5 pl-1.5 text-right text-teal-600">${sPct}%</td></tr>`;
+      } else if (scope === 'months') {
+        const yrs = [...state.daroodFilterYears].sort((a, b) => a - b);
+        subEl.textContent = `${yrs.join(', ')} · ${state.daroodSelectedMonths.length}m selected`;
+        headEl.innerHTML = `<th class="py-2 pr-2">Month</th><th class="py-2 px-1.5 text-right text-emerald-600">Recited</th><th class="py-2 px-1.5 text-right">Goal</th><th class="py-2 pl-1.5 text-right text-teal-600">Done</th>`;
+        let selR = 0, selG = 0;
+
+        bodyEl.innerHTML = MONTH_NAMES.map((mName, idx) => {
+          const mNum = idx + 1;
+          const mStr = String(mNum).padStart(2, '0');
+          let daysTot = 0, mR = 0;
+          yrs.forEach((yr) => {
+            daysTot += new Date(yr, mNum, 0).getDate();
+            const prefix = `${yr}-${mStr}`;
+            mR += Object.keys(state.daroodLogs).filter((d) => d.startsWith(prefix)).reduce((s, d) => s + (Number(state.daroodLogs[d]) || 0), 0);
+          });
+          const mG = dailyGoal * daysTot;
+          const pct = mG > 0 ? Math.round((mR / mG) * 100) : 0;
+          const chk = state.daroodSelectedMonths.includes(mNum);
+          if (chk) { selR += mR; selG += mG; }
+          chartLabels.push(mName);
+          chartRecited.push(mR);
+          chartGoals.push(mG);
+          return `<tr data-darood-month-row="${mNum}" class="cursor-pointer ${chk ? '' : 'opacity-45'}"><td class="py-2 pr-2 font-semibold text-main"><span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded border text-[10px] ${chk ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-soft text-transparent'}">&#10003;</span><span>${mName}</span><span class="text-[11px] font-normal text-dim">(${daysTot}d)</span></span></td><td class="py-2 px-1.5 text-right font-semibold ${mR > 0 ? 'text-emerald-600' : 'text-dim'}">${fmtNum(mR)}</td><td class="py-2 px-1.5 text-right text-sub">${fmtNum(mG)}</td><td class="py-2 pl-1.5 text-right font-semibold text-teal-600">${pct}%</td></tr>`;
+        }).join('');
+
+        const sPct = selG > 0 ? Math.round((selR / selG) * 100) : 0;
+        footEl.innerHTML = `<tr class="surface-subtle"><td class="py-2.5 pr-2 text-main">Selected (${state.daroodSelectedMonths.length}m)</td><td class="py-2.5 px-1.5 text-right text-emerald-600">${fmtNum(selR)}</td><td class="py-2.5 px-1.5 text-right text-sub">${fmtNum(selG)}</td><td class="py-2.5 pl-1.5 text-right text-teal-600">${sPct}%</td></tr>`;
+      } else {
+        subEl.textContent = `${state.daroodFilterYears.length} year(s) selected`;
+        headEl.innerHTML = `<th class="py-2 pr-2">Year</th><th class="py-2 px-1.5 text-right text-emerald-600">Recited</th><th class="py-2 px-1.5 text-right">Days</th><th class="py-2 pl-1.5 text-right text-teal-600">Done</th>`;
+        const descYears = [...state.daroodAvailableYears].sort((a, b) => b - a);
+        let selR = 0, selD = 0, selG = 0;
+
+        bodyEl.innerHTML = descYears.map((yr) => {
+          const prefix = `${yr}-`;
+          const dates = Object.keys(state.daroodLogs).filter((d) => d.startsWith(prefix));
+          const yrR = dates.reduce((s, d) => s + (Number(state.daroodLogs[d]) || 0), 0);
+          const daysL = dates.filter((d) => (Number(state.daroodLogs[d]) || 0) > 0).length;
+          const isLeap = yr % 4 === 0 && (yr % 100 !== 0 || yr % 400 === 0);
+          const yrG = dailyGoal * (isLeap ? 366 : 365);
+          const pct = Math.round((yrR / yrG) * 100);
+          const chk = state.daroodFilterYears.includes(yr);
+          if (chk) { selR += yrR; selD += daysL; selG += yrG; }
+          chartLabels.push(String(yr));
+          chartRecited.push(yrR);
+          chartGoals.push(yrG);
+          return `<tr data-darood-year-row="${yr}" class="cursor-pointer ${chk ? '' : 'opacity-45'}"><td class="py-2.5 pr-2 font-semibold text-main"><span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded border text-[10px] ${chk ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-soft text-transparent'}">&#10003;</span><span>${yr}</span></span></td><td class="py-2.5 px-1.5 text-right font-semibold ${yrR > 0 ? 'text-emerald-600' : 'text-dim'}">${fmtNum(yrR)}</td><td class="py-2.5 px-1.5 text-right text-sub">${daysL}</td><td class="py-2.5 pl-1.5 text-right font-semibold text-teal-600">${pct}%</td></tr>`;
+        }).join('');
+
+        const sPct = selG > 0 ? Math.round((selR / selG) * 100) : 0;
+        footEl.innerHTML = `<tr class="surface-subtle"><td class="py-2.5 pr-2 text-main">Selected (${state.daroodFilterYears.length}y)</td><td class="py-2.5 px-1.5 text-right text-emerald-600">${fmtNum(selR)}</td><td class="py-2.5 px-1.5 text-right text-sub">${selD}</td><td class="py-2.5 pl-1.5 text-right text-teal-600">${sPct}%</td></tr>`;
+      }
+
+      if (typeof Chart !== 'undefined' && state.activeTab === 'insights' && state.insightsTab === 'dhikr') {
+        const ctx = document.getElementById('dhikr-chart').getContext('2d');
+        const isDark = state.settings.theme === 'dark';
+        const tickColor = isDark ? '#A7B9B3' : '#4D5F59';
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+        if (dhikrChartInstance) dhikrChartInstance.destroy();
+        dhikrChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: chartLabels,
+            datasets: [
+              { label: 'Recited', data: chartRecited, backgroundColor: '#059669', borderRadius: 5 },
+              { label: 'Goal', data: chartGoals, backgroundColor: isDark ? 'rgba(148,163,184,0.28)' : 'rgba(148,163,184,0.35)', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: tickColor, font: { size: 10 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderSettings() {
+      const loc = state.settings.prayerLoc;
+      const fiqhName = Number(loc.school) === 1 ? 'Hanafi' : "Shafi'i / Standard";
+      document.getElementById('settings-loc-summary').textContent = `${loc.label || `${loc.city}, ${loc.country}`} · ${fiqhName}`;
+      document.getElementById('loc-city-input').value = loc.city || '';
+      document.getElementById('loc-country-input').value = loc.country || '';
+      document.getElementById('loc-fiqh-select').value = String(loc.school ?? 0);
+      document.getElementById('loc-method-select').value = String(loc.method ?? 10);
+
+      document.getElementById('settings-daily-goal-input').value = state.settings.dailyGoal;
+      document.getElementById('settings-week-start').value = String(state.settings.weekStart || 0);
+
+      const setSwitch = (btnId, thumbId, isOn) => {
+        const btn = document.getElementById(btnId);
+        const thumb = document.getElementById(thumbId);
+        btn.setAttribute('aria-checked', String(isOn));
+        btn.className = `switch-track relative inline-flex items-center px-0.5 ${isOn ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'}`;
+        thumb.className = `switch-thumb ${isOn ? 'translate-x-4' : 'translate-x-0'}`;
+      };
+      setSwitch('toggle-excused-btn', 'toggle-excused-thumb', state.settings.showExcused);
+      setSwitch('toggle-pqaza-btn', 'toggle-pqaza-thumb', state.settings.showPastQaza);
+
+      const freq = state.settings.reminderFreq || 'weekly';
+      document.getElementById('backup-freq-select').value = freq;
+      const lastLabel = document.getElementById('last-backup-label');
+      lastLabel.textContent = state.settings.lastBackupAt
+        ? t('last_backup_at', { d: new Date(state.settings.lastBackupAt).toLocaleDateString(getDict().locale || 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }) })
+        : t('last_backup_none');
+
+      const banner = document.getElementById('auto-backup-banner');
+      const hasLogs = Object.keys(state.salahLogs).length > 0 || Object.keys(state.daroodLogs).length > 0;
+      const todayISO = getTodayISO();
+      if (freq === 'off' || !hasLogs || state.settings.dismissedDate === todayISO) {
+        banner.classList.add('hidden');
+      } else {
+        const thresh = freq === 'daily' ? 1 : freq === 'weekly' ? 7 : 30;
+        const due = !state.settings.lastBackupAt || (Date.now() - new Date(state.settings.lastBackupAt).getTime()) / 86400000 >= thresh;
+        if (due) {
+          document.getElementById('auto-backup-banner-text').textContent = `Your ${freq} backup is due. Tap Save Now to store a copy in Files / iCloud.`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }
+
+    function render() {
+      applyTheme();
+      applyLanguage();
+      const todayISO = getTodayISO();
+      state.selectedDate = clampToToday(state.selectedDate);
+
+      document.getElementById('streak-count-text').textContent = t('streak', { n: computeStreak() });
+
+      const showDateBar = state.activeTab === 'salah' || state.activeTab === 'dhikr';
+      document.getElementById('shared-date-bar').classList.toggle('hidden', !showDateBar);
+      document.getElementById('gregorian-label').textContent = formatGregorian(state.selectedDate);
+      document.getElementById('hijri-label').textContent = formatHijri(state.selectedDate);
+      const dp = document.getElementById('date-picker');
+      dp.max = todayISO;
+      dp.value = state.selectedDate;
+      const isToday = state.selectedDate >= todayISO;
+      const nextBtn = document.getElementById('next-day-btn');
+      nextBtn.disabled = isToday;
+      nextBtn.classList.toggle('opacity-35', isToday);
+
+      ['salah', 'dhikr', 'insights', 'settings'].forEach((tab) => {
+        const viewEl = document.getElementById(`view-${tab}`);
+        const isActive = state.activeTab === tab;
+        const wasHidden = viewEl.classList.contains('hidden');
+        viewEl.classList.toggle('hidden', !isActive);
+        if (isActive && wasHidden) {
+          viewEl.classList.remove('tab-animate');
+          void viewEl.offsetWidth;
+          viewEl.classList.add('tab-animate');
+        }
+        const navBtn = document.getElementById(`nav-${tab}-btn`);
+        navBtn.className = isActive
+          ? 'nav-item-active tap-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-emerald-700 dark:text-emerald-400 bg-emerald-600/10 font-bold text-[11px]'
+          : 'tap-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[11px] hover:text-main';
+      });
+
+      const isSalahIns = state.insightsTab === 'salah';
+      document.getElementById('insights-salah-panel').classList.toggle('hidden', !isSalahIns);
+      document.getElementById('insights-dhikr-panel').classList.toggle('hidden', isSalahIns);
+      document.getElementById('insights-tab-salah').className = isSalahIns
+        ? 'tap-btn py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-sm'
+        : 'tap-btn py-2 rounded-xl text-xs font-semibold text-sub';
+      document.getElementById('insights-tab-dhikr').className = !isSalahIns
+        ? 'tap-btn py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-sm'
+        : 'tap-btn py-2 rounded-xl text-xs font-semibold text-sub';
+
+      renderSalah();
+      renderDhikr();
+      if (state.activeTab === 'insights') {
+        renderSalahInsights();
+        renderDhikrInsights();
+      }
+      renderSettings();
+      updateCountdownUI();
+    }
+
+    // =========================================================================
+    // 8. BACKUP, RESTORE & EXCEL EXPORT
+    // =========================================================================
+    function showBackupStatus(msg, isError) {
+      const el = document.getElementById('backup-status-msg');
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-xs font-medium mt-3 px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200'
+        : 'text-xs font-medium mt-3 px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
+    }
+
+    function downloadBackupFile() {
+      try {
+        const payload = {
+          app: 'Noor — Daily Ibadah',
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          salahLogs: state.salahLogs,
+          daroodLogs: state.daroodLogs,
+          settings: state.settings
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `noor-ibadah-backup-${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        state.settings.lastBackupAt = new Date().toISOString();
+        state.settings.dismissedDate = null;
+        saveAll();
+        renderSettings();
+        showBackupStatus('Backup saved! Keep it in Files or iCloud Drive for safekeeping.', false);
+      } catch (err) {
+        showBackupStatus('Could not create backup file in this browser.', true);
+      }
+    }
+
+    async function exportToExcel() {
+      if (typeof ExcelJS === 'undefined') {
+        showBackupStatus('Excel export needs an internet connection once to load. Please try again when online.', true);
+        return;
+      }
+      const btn = document.getElementById('download-excel-btn');
+      const prevHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Building Excel workbook…';
+
+      try {
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'Noor — Daily Ibadah';
+        wb.created = new Date();
+
+        const todayISO = getTodayISO();
+        const activeYear = Number(state.selectedDate.slice(0, 4));
+        const dailyGoal = Math.max(1, Number(state.settings.dailyGoal) || 2000);
+        const weekStart = Number(state.settings.weekStart) || 0;
+
+        const darkFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF065F46' } };
+        const lightMint = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFECFDF5' } };
+        const autoFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+        const zebraFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+        const totalBorder = {
+          top: { style: 'thin', color: { argb: 'FF065F46' } },
+          bottom: { style: 'double', color: { argb: 'FF065F46' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+
+        const dateSet = new Set();
+        const isLeap = activeYear % 4 === 0 && (activeYear % 100 !== 0 || activeYear % 400 === 0);
+        const yrStart = new Date(activeYear, 0, 1);
+        for (let i = 0; i < (isLeap ? 366 : 365); i++) {
+          const d = new Date(yrStart);
+          d.setDate(yrStart.getDate() + i);
+          dateSet.add(dateToISO(d));
+        }
+        Object.keys(state.salahLogs).forEach((d) => dateSet.add(d));
+        Object.keys(state.daroodLogs).forEach((d) => dateSet.add(d));
+        const allDates = Array.from(dateSet).sort();
+
+        // Sheet 1: Dashboard
+        const wsDash = wb.addWorksheet('Dashboard', { views: [{ state: 'frozen', ySplit: 4 }] });
+        wsDash.mergeCells('A1:F1');
+        wsDash.getCell('A1').value = `Noor — Daily Ibadah Dashboard (${activeYear})`;
+        wsDash.getCell('A1').font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+        wsDash.getCell('A1').fill = darkFill;
+        wsDash.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        wsDash.getRow(1).height = 30;
+
+        wsDash.mergeCells('A2:F2');
+        wsDash.getCell('A2').value = `Exported ${todayISO} · Daily Darood Goal: ${fmtNum(dailyGoal)} · Week: ${weekStart === 1 ? 'Mon–Sun' : 'Sun–Sat'}`;
+        wsDash.getCell('A2').font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF065F46' } };
+        wsDash.getCell('A2').fill = lightMint;
+        wsDash.getCell('A2').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        wsDash.getRow(2).height = 20;
+
+        wsDash.mergeCells('A4:E4');
+        wsDash.getCell('A4').value = `Salah Summary by Prayer (${activeYear})`;
+        wsDash.getCell('A4').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF065F46' } };
+        wsDash.getCell('A4').fill = lightMint;
+        wsDash.getRow(4).height = 22;
+
+        const t1Hdr = wsDash.getRow(5);
+        ['Prayer', 'Prayed on Time', 'In Congregation', 'Prayed Late (Qada)', 'Made up Qada'].forEach((h, idx) => {
+          const c = t1Hdr.getCell(idx + 1);
+          c.value = h;
+          c.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          c.fill = darkFill;
+          c.alignment = { horizontal: idx === 0 ? 'left' : 'right', vertical: 'middle' };
+          c.border = thinBorder;
+        });
+        t1Hdr.height = 22;
+
+        const yrSalah = computeSalahFiltered([activeYear], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+        PRAYERS.forEach((p, idx) => {
+          const rNum = 6 + idx;
+          const row = wsDash.getRow(rNum);
+          const st = yrSalah.byPrayer[p.id];
+          row.getCell(1).value = p.label;
+          row.getCell(2).value = st.ontime;
+          row.getCell(3).value = st.jamat;
+          row.getCell(4).value = st.qaza;
+          row.getCell(5).value = st.pastQaza;
+          for (let c = 1; c <= 5; c++) {
+            const cell = row.getCell(c);
+            cell.border = thinBorder;
+            cell.font = { name: 'Calibri', size: 10, bold: c === 1 };
+            cell.alignment = { horizontal: c === 1 ? 'left' : 'right', vertical: 'middle' };
+            if (c > 1) cell.numFmt = '#,##0';
+          }
+          row.height = 20;
+        });
+
+        const t1Tot = wsDash.getRow(11);
+        t1Tot.getCell(1).value = 'Total';
+        ['B', 'C', 'D', 'E'].forEach((col, i) => { t1Tot.getCell(i + 2).value = { formula: `SUM(${col}6:${col}10)` }; });
+        for (let c = 1; c <= 5; c++) {
+          const cell = t1Tot.getCell(c);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF065F46' } };
+          cell.fill = autoFill;
+          cell.border = totalBorder;
+          cell.alignment = { horizontal: c === 1 ? 'left' : 'right', vertical: 'middle' };
+          if (c > 1) cell.numFmt = '#,##0';
+        }
+
+        wsDash.mergeCells('A14:E14');
+        wsDash.getCell('A14').value = `Monthly Darood-e-Pak Summary (${activeYear})`;
+        wsDash.getCell('A14').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF065F46' } };
+        wsDash.getCell('A14').fill = lightMint;
+        wsDash.getRow(14).height = 22;
+
+        const t2Hdr = wsDash.getRow(15);
+        ['Month', 'Days', 'Recited', 'Goal', 'Done %'].forEach((h, idx) => {
+          const c = t2Hdr.getCell(idx + 1);
+          c.value = h;
+          c.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          c.fill = darkFill;
+          c.alignment = { horizontal: idx === 0 ? 'left' : 'right', vertical: 'middle' };
+          c.border = thinBorder;
+        });
+        t2Hdr.height = 22;
+
+        MONTH_NAMES.forEach((mName, idx) => {
+          const mNum = idx + 1;
+          const rNum = 16 + idx;
+          const daysC = new Date(activeYear, mNum, 0).getDate();
+          const mGoal = dailyGoal * daysC;
+          const prefix = `${activeYear}-${String(mNum).padStart(2, '0')}`;
+          const mRec = Object.keys(state.daroodLogs).filter((d) => d.startsWith(prefix)).reduce((s, d) => s + (Number(state.daroodLogs[d]) || 0), 0);
+          const row = wsDash.getRow(rNum);
+          row.getCell(1).value = mName;
+          row.getCell(2).value = daysC;
+          row.getCell(3).value = mRec;
+          row.getCell(4).value = mGoal;
+          row.getCell(5).value = { formula: `IF(D${rNum}>0,C${rNum}/D${rNum},0)` };
+          for (let c = 1; c <= 5; c++) {
+            const cell = row.getCell(c);
+            cell.border = thinBorder;
+            cell.font = { name: 'Calibri', size: 10, bold: c === 1 };
+            cell.alignment = { horizontal: c === 1 ? 'left' : 'right', vertical: 'middle' };
+            if (c >= 2 && c <= 4) cell.numFmt = '#,##0';
+            if (c === 5) cell.numFmt = '0.0%';
+          }
+          row.height = 20;
+        });
+
+        const t2Tot = wsDash.getRow(28);
+        t2Tot.getCell(1).value = 'Year Total';
+        t2Tot.getCell(2).value = { formula: 'SUM(B16:B27)' };
+        t2Tot.getCell(3).value = { formula: 'SUM(C16:C27)' };
+        t2Tot.getCell(4).value = { formula: 'SUM(D16:D27)' };
+        t2Tot.getCell(5).value = { formula: 'IF(D28>0,C28/D28,0)' };
+        for (let c = 1; c <= 5; c++) {
+          const cell = t2Tot.getCell(c);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF065F46' } };
+          cell.fill = autoFill;
+          cell.border = totalBorder;
+          cell.alignment = { horizontal: c === 1 ? 'left' : 'right', vertical: 'middle' };
+          if (c >= 2 && c <= 4) cell.numFmt = '#,##0';
+          if (c === 5) cell.numFmt = '0.0%';
+        }
+        wsDash.columns = [{ width: 16 }, { width: 17 }, { width: 17 }, { width: 19 }, { width: 16 }, { width: 12 }];
+
+        // Sheet 2: Salah
+        const wsSalah = wb.addWorksheet('Salah', { views: [{ state: 'frozen', ySplit: 3 }] });
+        wsSalah.mergeCells('A1:I1');
+        wsSalah.getCell('A1').value = 'Daily Salah Log';
+        wsSalah.getCell('A1').font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+        wsSalah.getCell('A1').fill = darkFill;
+        wsSalah.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        wsSalah.getRow(1).height = 28;
+
+        const nHdr = wsSalah.getRow(3);
+        ['Date', 'Day', 'Week Start', 'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Logged'].forEach((h, idx) => {
+          const c = nHdr.getCell(idx + 1);
+          c.value = h;
+          c.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          c.fill = darkFill;
+          c.alignment = { horizontal: 'center', vertical: 'middle' };
+          c.border = thinBorder;
+        });
+        nHdr.height = 24;
+
+        const labelForEntry = (e) => {
+          if (!e) return '';
+          const map = { ontime: 'Prayed on Time', jamat: 'In Congregation', qaza: 'Prayed Late (Qada)', excused: 'Excused (Udhr)' };
+          const base = map[e.status] || '';
+          return e.pastQaza ? (base ? `${base} + Made up Qada` : 'Made up Qada') : base;
+        };
+
+        allDates.forEach((iso, i) => {
+          const rNum = 4 + i;
+          const dt = parseISOToLocalDate(iso);
+          const wkStart = getWeekDatesFor(iso, weekStart)[0];
+          const dayLog = state.salahLogs[iso] || {};
+          const row = wsSalah.getRow(rNum);
+          row.getCell(1).value = iso;
+          row.getCell(2).value = dt.toLocaleDateString('en-US', { weekday: 'short' });
+          row.getCell(3).value = wkStart;
+          PRAYERS.forEach((p, pIdx) => {
+            const txt = labelForEntry(dayLog[p.id]);
+            const cell = row.getCell(4 + pIdx);
+            cell.value = txt;
+            if (txt.startsWith('Prayed on Time') || txt.startsWith('In Congregation')) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD1FAE5' } };
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF065F46' } };
+            } else if (txt.startsWith('Prayed Late')) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFB45309' } };
+            }
+          });
+          row.getCell(9).value = { formula: `COUNTA(D${rNum}:H${rNum})` };
+          row.getCell(9).numFmt = '#,##0';
+          for (let c = 1; c <= 9; c++) {
+            const cell = row.getCell(c);
+            cell.border = thinBorder;
+            if (!cell.fill) cell.fill = i % 2 === 1 ? zebraFill : autoFill;
+            cell.alignment = { horizontal: c === 9 ? 'right' : 'center', vertical: 'middle' };
+          }
+          row.height = 19;
+        });
+        wsSalah.columns = [{ width: 13 }, { width: 8 }, { width: 14 }, { width: 22 }, { width: 22 }, { width: 22 }, { width: 22 }, { width: 22 }, { width: 10 }];
+
+        // Sheet 3: Dhikr
+        const wsDhikr = wb.addWorksheet('Dhikr', { views: [{ state: 'frozen', ySplit: 3 }] });
+        wsDhikr.mergeCells('A1:I1');
+        wsDhikr.getCell('A1').value = 'Daily Darood-e-Pak Log';
+        wsDhikr.getCell('A1').font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+        wsDhikr.getCell('A1').fill = darkFill;
+        wsDhikr.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        wsDhikr.getRow(1).height = 28;
+
+        const dHdr = wsDhikr.getRow(3);
+        ['Date', 'Day', 'Week Start', 'Darood Recited', 'Daily Goal', 'Remaining Day', 'Extra Day', 'Week Total', 'Remaining Week'].forEach((h, idx) => {
+          const c = dHdr.getCell(idx + 1);
+          c.value = h;
+          c.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          c.fill = darkFill;
+          c.alignment = { horizontal: 'center', vertical: 'middle' };
+          c.border = thinBorder;
+        });
+        dHdr.height = 24;
+
+        const lastRow = 3 + allDates.length;
+        allDates.forEach((iso, i) => {
+          const rNum = 4 + i;
+          const dt = parseISOToLocalDate(iso);
+          const wkStart = getWeekDatesFor(iso, weekStart)[0];
+          const cnt = state.daroodLogs[iso] !== undefined ? Number(state.daroodLogs[iso]) : null;
+          const row = wsDhikr.getRow(rNum);
+          row.getCell(1).value = iso;
+          row.getCell(2).value = dt.toLocaleDateString('en-US', { weekday: 'short' });
+          row.getCell(3).value = wkStart;
+          row.getCell(4).value = cnt;
+          row.getCell(5).value = dailyGoal;
+          row.getCell(6).value = { formula: `IF(D${rNum}>0,MAX(0,E${rNum}-D${rNum}),0)` };
+          row.getCell(7).value = { formula: `MAX(0,D${rNum}-E${rNum})` };
+          row.getCell(8).value = { formula: `SUMIFS($D$4:$D$${lastRow},$C$4:$C$${lastRow},C${rNum})` };
+          row.getCell(9).value = { formula: `IF(H${rNum}>0,MAX(0,E${rNum}*7-H${rNum}),0)` };
+          for (let c = 1; c <= 9; c++) {
+            const cell = row.getCell(c);
+            cell.border = thinBorder;
+            cell.fill = c === 4 ? { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } } : (i % 2 === 1 ? zebraFill : autoFill);
+            cell.alignment = { horizontal: c >= 4 ? 'right' : 'center', vertical: 'middle' };
+            if (c >= 4) cell.numFmt = '#,##0';
+          }
+          row.height = 19;
+        });
+        wsDhikr.columns = [{ width: 13 }, { width: 8 }, { width: 14 }, { width: 16 }, { width: 13 }, { width: 15 }, { width: 13 }, { width: 15 }, { width: 16 }];
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Noor_Ibadah_Tracker_${todayISO}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showBackupStatus('Excel workbook (.xlsx) downloaded with Dashboard, Salah & Dhikr sheets!', false);
+      } catch (err) {
+        showBackupStatus('Could not export Excel file. Please try again.', true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml;
+      }
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS
+    // =========================================================================
+    ['salah', 'dhikr', 'insights', 'settings'].forEach((tab) => {
+      document.getElementById(`nav-${tab}-btn`).addEventListener('click', () => {
+        state.activeTab = tab;
+        render();
+      });
+    });
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      saveAll();
+      render();
+    });
+
+    // Location & Fiqh Drawer
+    const locPanel = document.getElementById('location-fiqh-panel');
+    const locMsg = document.getElementById('loc-status-msg');
+    document.getElementById('open-location-drawer-btn').addEventListener('click', () => {
+      locPanel.classList.toggle('hidden');
+      locMsg.textContent = '';
+    });
+    document.getElementById('close-location-drawer-btn').addEventListener('click', () => {
+      locPanel.classList.add('hidden');
+    });
+    document.getElementById('settings-open-loc-btn').addEventListener('click', () => {
+      state.activeTab = 'salah';
+      locPanel.classList.remove('hidden');
+      render();
+    });
+
+    document.getElementById('use-gps-btn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        locMsg.textContent = 'GPS not supported in this browser — enter City & Country below.';
+        return;
+      }
+      locMsg.textContent = 'Detecting your current location…';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          state.settings.prayerLoc = {
+            ...state.settings.prayerLoc,
+            mode: 'gps',
+            lat,
+            lng,
+            label: 'Current Location',
+            school: Number(document.getElementById('loc-fiqh-select').value) || 0,
+            method: Number(document.getElementById('loc-method-select').value)
+          };
+          saveAll();
+          locMsg.textContent = 'Location updated!';
+          refreshPrayerTimes().then(() => locPanel.classList.add('hidden'));
+        },
+        () => {
+          locMsg.textContent = 'Location permission declined — enter your City & Country below.';
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
+    });
+
+    document.getElementById('save-loc-fiqh-btn').addEventListener('click', () => {
+      const city = document.getElementById('loc-city-input').value.trim();
+      const country = document.getElementById('loc-country-input').value.trim();
+      const school = Number(document.getElementById('loc-fiqh-select').value) || 0;
+      const method = Number(document.getElementById('loc-method-select').value);
+
+      if (city && country) {
+        state.settings.prayerLoc = {
+          mode: 'city',
+          city,
+          country,
+          lat: null,
+          lng: null,
+          label: `${city}, ${country}`,
+          school,
+          method
+        };
+      } else {
+        state.settings.prayerLoc = { ...state.settings.prayerLoc, school, method };
+      }
+      saveAll();
+      locMsg.textContent = 'Updating live prayer times…';
+      refreshPrayerTimes().then(() => {
+        locMsg.textContent = state.prayerTimesError || 'Prayer times updated!';
+        if (!state.prayerTimesError) locPanel.classList.add('hidden');
+      });
+    });
+
+    // Shared Date Controls (refresh prayer times on date change)
+    document.getElementById('prev-day-btn').addEventListener('click', () => {
+      state.selectedDate = shiftDate(state.selectedDate, -1);
+      render();
+      refreshPrayerTimes();
+    });
+    document.getElementById('next-day-btn').addEventListener('click', () => {
+      const next = shiftDate(state.selectedDate, 1);
+      if (next <= getTodayISO()) {
+        state.selectedDate = next;
+        render();
+        refreshPrayerTimes();
+      }
+    });
+    document.getElementById('today-btn').addEventListener('click', () => {
+      state.selectedDate = getTodayISO();
+      render();
+      refreshPrayerTimes();
+    });
+    document.getElementById('date-picker').addEventListener('change', (e) => {
+      if (e.target.value) {
+        state.selectedDate = clampToToday(e.target.value);
+        render();
+        refreshPrayerTimes();
+      }
+    });
+
+    // Salah Prayer Delegation
+    document.getElementById('prayer-list').addEventListener('click', (e) => {
+      const stBtn = e.target.closest('button[data-prayer]');
+      if (stBtn) { setPrayerStatus(stBtn.dataset.prayer, stBtn.dataset.status); return; }
+      const pqBtn = e.target.closest('button[data-past-qaza]');
+      if (pqBtn) togglePastQaza(pqBtn.dataset.pastQaza);
+    });
+
+    // Clear Salah Day
+    const clearSalahBtn = document.getElementById('clear-salah-day-btn');
+    const clearSalahBox = document.getElementById('clear-salah-confirm');
+    clearSalahBtn.addEventListener('click', () => { clearSalahBtn.classList.add('hidden'); clearSalahBox.classList.remove('hidden'); clearSalahBox.classList.add('flex'); });
+    document.getElementById('cancel-clear-salah-btn').addEventListener('click', () => { clearSalahBox.classList.add('hidden'); clearSalahBox.classList.remove('flex'); clearSalahBtn.classList.remove('hidden'); });
+    document.getElementById('confirm-clear-salah-btn').addEventListener('click', () => {
+      delete state.salahLogs[state.selectedDate];
+      saveAll();
+      clearSalahBox.classList.add('hidden'); clearSalahBox.classList.remove('flex'); clearSalahBtn.classList.remove('hidden');
+      render();
+    });
+
+    // Dhikr Quick Buttons & Orb
+    document.getElementById('view-dhikr').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-darood-add]');
+      if (btn) addDarood(Number(btn.dataset.daroodAdd));
+    });
+    document.getElementById('darood-custom-add-btn').addEventListener('click', () => {
+      const inp = document.getElementById('darood-custom-input');
+      const v = Number(inp.value);
+      if (v > 0) { addDarood(v); inp.value = ''; }
+    });
+    document.getElementById('darood-custom-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('darood-custom-add-btn').click();
+    });
+    document.getElementById('darood-undo-btn').addEventListener('click', undoLastDarood);
+
+    // Direct Edit Today's Darood
+    const dDispRow = document.getElementById('darood-display-row');
+    const dEditRow = document.getElementById('darood-edit-row');
+    const dEditInp = document.getElementById('darood-edit-input');
+    const openDaroodEditor = () => {
+      dEditInp.value = String(Number(state.daroodLogs[state.selectedDate]) || 0);
+      dDispRow.classList.add('hidden');
+      dEditRow.classList.remove('hidden'); dEditRow.classList.add('flex');
+      dEditInp.focus(); dEditInp.select();
+    };
+    const closeDaroodEditor = () => {
+      dEditRow.classList.add('hidden'); dEditRow.classList.remove('flex');
+      dDispRow.classList.remove('hidden');
+    };
+    document.getElementById('darood-edit-btn').addEventListener('click', openDaroodEditor);
+    document.getElementById('darood-today-count').addEventListener('click', openDaroodEditor);
+    document.getElementById('darood-edit-cancel-btn').addEventListener('click', closeDaroodEditor);
+    document.getElementById('darood-edit-save-btn').addEventListener('click', () => { if (dEditInp.value.trim() !== '') setDaroodExact(dEditInp.value); closeDaroodEditor(); });
+    dEditInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('darood-edit-save-btn').click();
+      else if (e.key === 'Escape') closeDaroodEditor();
+    });
+
+    const clearDBtn = document.getElementById('clear-darood-btn');
+    const clearDBox = document.getElementById('clear-darood-confirm');
+    clearDBtn.addEventListener('click', () => { clearDBtn.classList.add('hidden'); clearDBox.classList.remove('hidden'); clearDBox.classList.add('flex'); });
+    document.getElementById('cancel-clear-darood-btn').addEventListener('click', () => { clearDBox.classList.add('hidden'); clearDBox.classList.remove('flex'); clearDBtn.classList.remove('hidden'); });
+    document.getElementById('confirm-clear-darood-btn').addEventListener('click', () => {
+      delete state.daroodLogs[state.selectedDate];
+      state.lastDaroodDelta = null;
+      saveAll();
+      clearDBox.classList.add('hidden'); clearDBox.classList.remove('flex'); clearDBtn.classList.remove('hidden');
+      render();
+    });
+    document.getElementById('open-goal-from-dhikr-btn').addEventListener('click', () => { state.activeTab = 'settings'; render(); });
+
+    // Insights Sub-Tabs & Filters
+    document.getElementById('insights-tab-salah').addEventListener('click', () => { state.insightsTab = 'salah'; render(); });
+    document.getElementById('insights-tab-dhikr').addEventListener('click', () => { state.insightsTab = 'dhikr'; render(); });
+    document.getElementById('namaz-mode-day-btn').addEventListener('click', () => { state.namazBreakdownMode = 'day'; render(); });
+    document.getElementById('namaz-mode-week-btn').addEventListener('click', () => { state.namazBreakdownMode = 'week'; render(); });
+    document.getElementById('namaz-mode-month-btn').addEventListener('click', () => { state.namazBreakdownMode = 'month'; render(); });
+    document.getElementById('namaz-period-prev-btn').addEventListener('click', () => { state.namazSummaryDate = shiftDate(state.namazSummaryDate, state.namazBreakdownMode === 'week' ? -7 : -1); render(); });
+    document.getElementById('namaz-period-next-btn').addEventListener('click', () => { state.namazSummaryDate = clampToToday(shiftDate(state.namazSummaryDate, state.namazBreakdownMode === 'week' ? 7 : 1)); render(); });
+    document.getElementById('namaz-period-picker').addEventListener('change', (e) => { if (e.target.value) { state.namazSummaryDate = clampToToday(e.target.value); render(); } });
+    document.getElementById('namaz-year-pills').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-namaz-year]');
+      if (!b) return;
+      const yr = Number(b.dataset.namazYear);
+      if (state.namazFilterYears.includes(yr)) { if (state.namazFilterYears.length > 1) state.namazFilterYears = state.namazFilterYears.filter((y) => y !== yr); }
+      else state.namazFilterYears = [...state.namazFilterYears, yr].sort((a, b) => a - b);
+      render();
+    });
+    document.getElementById('namaz-prev-year-btn').addEventListener('click', () => { const prev = Math.min(...state.namazAvailableYears) - 1; state.namazAvailableYears = [prev, ...state.namazAvailableYears]; state.namazFilterYears = [prev]; render(); });
+    document.getElementById('namaz-next-year-btn').addEventListener('click', () => { const curYr = Number(getTodayISO().slice(0, 4)); const maxY = Math.max(...state.namazAvailableYears); if (maxY >= curYr) return; const nxt = maxY + 1; state.namazAvailableYears = [...state.namazAvailableYears, nxt]; state.namazFilterYears = [nxt]; render(); });
+    document.getElementById('namaz-month-pills').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-namaz-month]');
+      if (!b) return;
+      const m = Number(b.dataset.namazMonth);
+      if (state.namazFilterMonths.includes(m)) { if (state.namazFilterMonths.length > 1) state.namazFilterMonths = state.namazFilterMonths.filter((x) => x !== m); }
+      else state.namazFilterMonths = [...state.namazFilterMonths, m].sort((a, b) => a - b);
+      render();
+    });
+    document.getElementById('namaz-filter-this-month-btn').addEventListener('click', () => { state.namazFilterYears = [Number(state.selectedDate.slice(0, 4))]; state.namazFilterMonths = [Number(state.selectedDate.slice(5, 7))]; render(); });
+    document.getElementById('namaz-filter-all-months-btn').addEventListener('click', () => { state.namazFilterMonths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; render(); });
+
+    ['days', 'weeks', 'months', 'years'].forEach((sc) => {
+      document.getElementById(`darood-scope-${sc}-btn`).addEventListener('click', () => { state.daroodSummaryScope = sc; render(); });
+    });
+    document.getElementById('darood-period-prev-btn').addEventListener('click', () => { state.daroodSummaryDate = state.daroodSummaryScope === 'days' ? shiftDate(state.daroodSummaryDate, -7) : shiftMonthISO(state.daroodSummaryDate, -1); render(); });
+    document.getElementById('darood-period-next-btn').addEventListener('click', () => { state.daroodSummaryDate = clampToToday(state.daroodSummaryScope === 'days' ? shiftDate(state.daroodSummaryDate, 7) : shiftMonthISO(state.daroodSummaryDate, 1)); render(); });
+    document.getElementById('darood-period-picker').addEventListener('change', (e) => { if (e.target.value) { state.daroodSummaryDate = clampToToday(e.target.value); render(); } });
+    document.getElementById('darood-year-pills').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-darood-year]');
+      if (!b) return;
+      const yr = Number(b.dataset.daroodYear);
+      if (state.daroodFilterYears.includes(yr)) { if (state.daroodFilterYears.length > 1) state.daroodFilterYears = state.daroodFilterYears.filter((y) => y !== yr); }
+      else state.daroodFilterYears = [...state.daroodFilterYears, yr].sort((a, b) => a - b);
+      render();
+    });
+    document.getElementById('darood-prev-year-btn').addEventListener('click', () => { const prev = Math.min(...state.daroodAvailableYears) - 1; state.daroodAvailableYears = [prev, ...state.daroodAvailableYears]; state.daroodFilterYears = [prev]; render(); });
+    document.getElementById('darood-next-year-btn').addEventListener('click', () => { const curYr = Number(getTodayISO().slice(0, 4)); const maxY = Math.max(...state.daroodAvailableYears); if (maxY >= curYr) return; const nxt = maxY + 1; state.daroodAvailableYears = [...state.daroodAvailableYears, nxt]; state.daroodFilterYears = [nxt]; render(); });
+    document.getElementById('darood-summary-body').addEventListener('click', (e) => {
+      const toggleArr = (arr, val) => arr.includes(val) ? (arr.length > 1 ? arr.filter((x) => x !== val) : arr) : [...arr, val].sort((a, b) => a - b);
+      const dR = e.target.closest('tr[data-darood-day-row]');
+      if (dR) { state.daroodSelectedDays = toggleArr(state.daroodSelectedDays, Number(dR.dataset.daroodDayRow)); render(); return; }
+      const wR = e.target.closest('tr[data-darood-week-row]');
+      if (wR) { state.daroodSelectedWeeks = toggleArr(state.daroodSelectedWeeks, Number(wR.dataset.daroodWeekRow)); render(); return; }
+      const mR = e.target.closest('tr[data-darood-month-row]');
+      if (mR) { state.daroodSelectedMonths = toggleArr(state.daroodSelectedMonths, Number(mR.dataset.daroodMonthRow)); render(); return; }
+      const yR = e.target.closest('tr[data-darood-year-row]');
+      if (yR) { state.daroodFilterYears = toggleArr(state.daroodFilterYears, Number(yR.dataset.daroodYearRow)); render(); }
+    });
+    document.getElementById('darood-select-current-btn').addEventListener('click', () => {
+      const today = getTodayISO();
+      state.daroodSummaryDate = today;
+      const yr = Number(today.slice(0, 4)), mo = Number(today.slice(5, 7));
+      const wkStart = Number(state.settings.weekStart) || 0;
+      if (state.daroodSummaryScope === 'days') state.daroodSelectedDays = [(parseISOToLocalDate(today).getDay() - wkStart + 7) % 7];
+      else if (state.daroodSummaryScope === 'weeks') { const wks = getMonthWeeksFor(today, wkStart); const idx = wks.findIndex((w) => w.dates.includes(today)); state.daroodSelectedWeeks = [idx >= 0 ? idx : 0]; }
+      else if (state.daroodSummaryScope === 'months') { state.daroodFilterYears = [yr]; state.daroodSelectedMonths = [mo]; }
+      else state.daroodFilterYears = [yr];
+      render();
+    });
+    document.getElementById('darood-select-all-btn').addEventListener('click', () => {
+      const wkStart = Number(state.settings.weekStart) || 0;
+      if (state.daroodSummaryScope === 'days') state.daroodSelectedDays = [0, 1, 2, 3, 4, 5, 6];
+      else if (state.daroodSummaryScope === 'weeks') state.daroodSelectedWeeks = getMonthWeeksFor(state.daroodSummaryDate, wkStart).map((_, i) => i);
+      else if (state.daroodSummaryScope === 'months') state.daroodSelectedMonths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      else state.daroodFilterYears = [...state.daroodAvailableYears];
+      render();
+    });
+
+    // Language Switcher Listeners (Header + Settings)
+    function setAppLanguage(code) {
+      if (!I18N[code]) return;
+      state.settings.lang = code;
+      saveAll();
+      render();
+      updateCountdownUI();
+    }
+    document.getElementById('header-lang-select').addEventListener('change', (e) => setAppLanguage(e.target.value));
+    document.getElementById('settings-lang-select').addEventListener('change', (e) => setAppLanguage(e.target.value));
+
+    // Settings Listeners
+    document.getElementById('settings-save-goal-btn').addEventListener('click', () => {
+      const v = Number(document.getElementById('settings-daily-goal-input').value);
+      if (v > 0) { state.settings.dailyGoal = Math.floor(v); saveAll(); render(); showBackupStatus(`Daily Darood goal updated to ${fmtNum(state.settings.dailyGoal)}.`, false); }
+    });
+    document.getElementById('settings-week-start').addEventListener('change', (e) => { state.settings.weekStart = Number(e.target.value) === 1 ? 1 : 0; saveAll(); render(); });
+    document.getElementById('toggle-excused-btn').addEventListener('click', () => { state.settings.showExcused = !state.settings.showExcused; saveAll(); render(); });
+    document.getElementById('toggle-pqaza-btn').addEventListener('click', () => { state.settings.showPastQaza = !state.settings.showPastQaza; saveAll(); render(); });
+
+    document.getElementById('download-excel-btn').addEventListener('click', exportToExcel);
+    document.getElementById('download-backup-btn').addEventListener('click', downloadBackupFile);
+    document.getElementById('banner-save-backup-btn').addEventListener('click', downloadBackupFile);
+    document.getElementById('banner-dismiss-btn').addEventListener('click', () => { state.settings.dismissedDate = getTodayISO(); saveAll(); renderSettings(); });
+    document.getElementById('backup-freq-select').addEventListener('change', (e) => { state.settings.reminderFreq = e.target.value; state.settings.dismissedDate = null; saveAll(); renderSettings(); });
+    document.getElementById('restore-backup-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const p = JSON.parse(String(reader.result || ''));
+          if (!p || typeof p !== 'object' || (!p.salahLogs && !p.namazLogs && !p.daroodLogs)) {
+            showBackupStatus('That file does not look like a valid Noor Ibadah backup.', true);
+            return;
+          }
+          state.salahLogs = normalizeSalahLogs(p.salahLogs || p.namazLogs || {});
+          state.daroodLogs = p.daroodLogs && typeof p.daroodLogs === 'object' ? p.daroodLogs : {};
+          if (p.settings) state.settings = { ...state.settings, ...p.settings, prayerLoc: { ...state.settings.prayerLoc, ...(p.settings.prayerLoc || {}) } };
+          else if (p.daroodSchedule?.dailyGoal) state.settings.dailyGoal = Number(p.daroodSchedule.dailyGoal) || 2000;
+          state.lastDaroodDelta = null;
+          saveAll();
+          render();
+          refreshPrayerTimes();
+          showBackupStatus(`Restored ${Object.keys(state.salahLogs).length} Salah days & ${Object.keys(state.daroodLogs).length} Dhikr days.`, false);
+        } catch (err) {
+          showBackupStatus('Could not read backup file. Please choose a valid .json file.', true);
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('toggle-install-guide-btn').addEventListener('click', () => {
+      const body = document.getElementById('install-guide-body');
+      const chev = document.getElementById('install-guide-chevron');
+      const hidden = body.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180', !hidden);
+    });
+
+    // Initial Render + Live Prayer Times + Countdown
+    render();
+    refreshPrayerTimes();
+    startCountdownLoop();
+  </script>
+</body>
+</html>
