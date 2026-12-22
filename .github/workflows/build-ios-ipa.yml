@@ -27,26 +27,16 @@ jobs:
           npx cap sync ios
           cd ios/App && pod install
 
-      - name: Configure iOS GPS permission for live prayer times
+      - name: Configure iOS GPS & Notification permissions
         run: |
           PLIST="ios/App/App/Info.plist"
-          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'Noor uses your location to calculate accurate local prayer times.'" "$PLIST" || \
-          /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription 'Noor uses your location to calculate accurate local prayer times.'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'Noor uses your location to calculate accurate local prayer times and Qibla direction.'" "$PLIST" ||           /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription 'Noor uses your location to calculate accurate local prayer times and Qibla direction.'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSMotionUsageDescription string 'Noor uses your device compass to point toward the Qibla.'" "$PLIST" ||           /usr/libexec/PlistBuddy -c "Set :NSMotionUsageDescription 'Noor uses your device compass to point toward the Qibla.'" "$PLIST"
 
       - name: Build unsigned iOS app (.app)
         run: |
           cd ios/App
-          xcodebuild \
-            -workspace App.xcworkspace \
-            -scheme App \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build
+          xcodebuild             -workspace App.xcworkspace             -scheme App             -configuration Release             -sdk iphoneos             -derivedDataPath build             IPHONEOS_DEPLOYMENT_TARGET=15.0             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""             build
 
       - name: Package Noor-Ibadah.ipa
         run: |
