@@ -201,6 +201,50 @@
       transition: transform 0.2s ease;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     }
+
+    /* Noor Prayer Widget 5-Prayer Strip & Glass Pills */
+    .widget-strip {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .widget-prayer-active {
+      background: rgba(251, 191, 36, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+    .widget-footer-divider {
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    /* Qibla Compass */
+    .qibla-dial-ring {
+      transition: transform 0.22s ease-out;
+      transform-origin: center center;
+    }
+    .qibla-aligned {
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35), 0 0 28px rgba(251, 191, 36, 0.45);
+      border-color: rgba(251, 191, 36, 0.85) !important;
+    }
+    /* Hijri Calendar Grid */
+    .hijri-cell {
+      min-height: 50px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .hijri-cell:active {
+      transform: scale(0.95);
+    }
+    .hijri-cell-today {
+      background: linear-gradient(135deg, #043927 0%, #065F46 100%);
+      color: #ffffff !important;
+      border-color: rgba(251, 191, 36, 0.75) !important;
+      box-shadow: 0 4px 10px -2px rgba(4, 57, 39, 0.35);
+    }
+    .hijri-cell-selected {
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.22);
+    }
+
     /* RTL refinements for Arabic & Urdu */
     [dir="rtl"] .rtl-flip { transform: scaleX(-1); }
     [dir="rtl"] .switch-thumb.translate-x-4 { transform: translateX(-1rem); }
@@ -266,6 +310,18 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
           </svg>
         </button>
+        <button
+          id="header-settings-btn"
+          type="button"
+          aria-label="Settings"
+          class="tap-btn w-9 h-9 rounded-xl surface-card inline-flex items-center justify-center text-sub hover:text-emerald-600"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317a1.724 1.724 0 013.35 0 1.724 1.724 0 002.573 1.066 1.724 1.724 0 012.37 2.37 1.724 1.724 0 001.065 2.572 1.724 1.724 0 010 3.35 1.724 1.724 0 00-1.066 2.573 1.724 1.724 0 01-2.37 2.37 1.724 1.724 0 00-2.572 1.065 1.724 1.724 0 01-3.35 0 1.724 1.724 0 00-2.573-1.066 1.724 1.724 0 01-2.37-2.37 1.724 1.724 0 00-1.065-2.572 1.724 1.724 0 010-3.35 1.724 1.724 0 001.066-2.573 1.724 1.724 0 012.37-2.37c.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+
       </div>
     </div>
   </header>
@@ -312,12 +368,12 @@
 
     <!-- ==================== VIEW 1: SALAH ==================== -->
     <main id="view-salah">
-      <!-- Animated Islamic Hero Card with Live Next Prayer Countdown -->
-      <section class="islamic-hero rounded-3xl p-5 text-white shadow-lg mb-4">
+      <!-- Original Noor Prayer Times Widget Card (Emerald & Gold) -->
+      <section class="islamic-hero rounded-3xl p-4 sm:p-5 text-white shadow-lg mb-3.5">
         <div class="islamic-pattern"></div>
 
         <!-- Subtle Animated Crescent & Stars Decoration -->
-        <svg class="hero-crescent absolute top-3 right-3 w-16 h-16 opacity-30 pointer-events-none" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <svg class="hero-crescent absolute top-3 right-3 w-16 h-16 opacity-25 pointer-events-none" viewBox="0 0 80 80" fill="none" aria-hidden="true">
           <g class="anim-moon">
             <path d="M52 16a20 20 0 1 0 14 34 16 16 0 1 1-14-34z" fill="#FBBF24" />
           </g>
@@ -327,48 +383,62 @@
         </svg>
 
         <div class="relative z-10">
-          <!-- Bismillah Calligraphy + Location/Fiqh Pill -->
+          <!-- Top Bar: Bismillah + Notification Bell + Location/Fiqh Pill -->
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span class="font-arabic text-base sm:text-lg text-amber-200 tracking-wide">
               بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
             </span>
-            <button
-              id="open-location-drawer-btn"
-              type="button"
-              class="tap-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/20 border border-amber-300/30 text-[11px] font-semibold text-amber-100 backdrop-blur-sm"
-            >
-              <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
-                <circle cx="12" cy="11" r="3" />
-              </svg>
-              <span id="hero-location-label">Doha · Shafi'i</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="hero-notif-toggle-btn"
+                type="button"
+                aria-label="Prayer start notifications"
+                title="Prayer start notifications"
+                class="tap-btn h-7 w-7 rounded-full bg-white/15 hover:bg-white/25 border border-amber-300/30 inline-flex items-center justify-center text-amber-100 backdrop-blur-sm"
+              >
+                <svg id="hero-bell-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+              </button>
+              <button
+                id="open-location-drawer-btn"
+                type="button"
+                class="tap-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-amber-300/30 text-[11px] font-semibold text-amber-100 backdrop-blur-sm"
+              >
+                <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                  <circle cx="12" cy="11" r="3" />
+                </svg>
+                <span id="hero-location-label">Doha · Shafi'i</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Main Row: Live Next Prayer + Progress Ring -->
-          <div class="flex items-center justify-between gap-4">
+          <!-- Center Row: Next Prayer & Live Remaining Countdown + Progress Ring -->
+          <div class="flex items-center justify-between gap-3 mb-3.5">
             <div class="flex-1 min-w-0">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
-                <span id="next-prayer-kicker">Live Prayer Times</span>
+              <div class="flex items-center gap-2">
+                <span id="next-prayer-kicker" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">Live Prayer Times</span>
+                <span id="hero-notif-dot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-300" title="Adhan alerts active"></span>
               </div>
               <h2 id="next-prayer-headline" class="text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight truncate">
                 Loading Adhan times…
               </h2>
-              <p id="next-prayer-countdown" class="text-xs text-amber-200 font-semibold mt-1">
+              <p id="next-prayer-countdown" class="text-xs sm:text-sm text-amber-200 font-bold mt-1 tracking-tight">
                 Fetching schedule for your location
               </p>
 
-              <!-- Daily Status Pills -->
-              <div class="flex flex-wrap items-center gap-2 mt-3.5 text-[11px]">
-                <div class="bg-white/12 rounded-xl px-2.5 py-1 backdrop-blur-sm border border-white/10">
+              <!-- Daily Status Summary Pills -->
+              <div class="flex flex-wrap items-center gap-1.5 mt-2.5 text-[11px]">
+                <div class="bg-white/12 rounded-lg px-2 py-0.5 backdrop-blur-sm border border-white/10">
                   <span class="text-emerald-200" data-i18n="hero_ontime">On Time</span>
                   <span id="hero-ontime" class="font-bold ml-1 text-white">0</span>
                 </div>
-                <div class="bg-white/12 rounded-xl px-2.5 py-1 backdrop-blur-sm border border-white/10">
+                <div class="bg-white/12 rounded-lg px-2 py-0.5 backdrop-blur-sm border border-white/10">
                   <span class="text-emerald-200" data-i18n="hero_congregation">Congregation</span>
                   <span id="hero-jamat" class="font-bold ml-1 text-white">0</span>
                 </div>
-                <div class="bg-white/12 rounded-xl px-2.5 py-1 backdrop-blur-sm border border-white/10">
+                <div class="bg-white/12 rounded-lg px-2 py-0.5 backdrop-blur-sm border border-white/10">
                   <span class="text-emerald-200" data-i18n="hero_qada">Qada</span>
                   <span id="hero-qaza" class="font-bold ml-1 text-white">0</span>
                 </div>
@@ -376,8 +446,8 @@
             </div>
 
             <!-- Circular SVG Progress Ring -->
-            <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
-              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+            <div class="relative w-[76px] h-[76px] shrink-0 flex items-center justify-center">
+              <svg class="w-[76px] h-[76px] -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
                 <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6.5" />
                 <circle
                   id="salah-ring-circle"
@@ -394,13 +464,59 @@
                 />
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="salah-ring-text" class="text-lg font-extrabold leading-none">0/5</span>
+                <span id="salah-ring-text" class="text-base font-extrabold leading-none">0/5</span>
                 <span class="text-[10px] text-emerald-200 mt-0.5" data-i18n="prayers_word">prayers</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Prayer Horizontal Time Strip (Widget Style) -->
+          <div id="widget-prayer-strip" class="widget-strip rounded-2xl p-1.5 grid grid-cols-5 gap-1 mb-3 text-center"></div>
+
+          <!-- Widget Footer: Emblem + Full Hijri Date + Location -->
+          <div class="widget-footer-divider pt-2.5 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-300/15 border border-amber-300/35 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3l1.2 2.4c2.8 1.3 4.8 4.1 4.8 7.6H6c0-3.5 2-6.3 4.8-7.6L12 3z" fill="#FAF8F3" />
+                <rect x="4" y="13" width="16" height="7" rx="1.2" fill="#FBBF24" />
+                <path d="M10 20v-3a2 2 0 114 0v3" fill="#064E3B" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1 text-[11px] leading-snug">
+              <div id="widget-hijri-date" class="font-bold text-amber-100 truncate flex items-center gap-1.5">
+                <span class="truncate">Hijri Date</span>
+              </div>
+              <div id="widget-location-full" class="text-emerald-100/90 truncate mt-0.5">
+                Doha, Qatar
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <!-- Quick Islamic Tool Pills (Qibla, Hijri Calendar, Adhan Alerts) -->
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <button id="quick-qibla-btn" type="button" class="tap-btn surface-card rounded-2xl py-2.5 px-2 flex items-center justify-center gap-1.5 text-xs font-bold text-main hover:border-emerald-500 shadow-sm">
+          <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.8 9.2l-1.6 4.4-4.4 1.6 1.6-4.4 4.4-1.6z" />
+          </svg>
+          <span data-i18n="nav_qibla" class="truncate">Qibla</span>
+        </button>
+        <button id="quick-hijri-btn" type="button" class="tap-btn surface-card rounded-2xl py-2.5 px-2 flex items-center justify-center gap-1.5 text-xs font-bold text-main hover:border-emerald-500 shadow-sm">
+          <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path stroke-linecap="round" d="M8 3v4M16 3v4M3 10h18" />
+          </svg>
+          <span data-i18n="nav_hijri" class="truncate">Hijri</span>
+        </button>
+        <button id="quick-alerts-btn" type="button" class="tap-btn surface-card rounded-2xl py-2.5 px-2 flex items-center justify-center gap-1.5 text-xs font-bold text-main hover:border-emerald-500 shadow-sm">
+          <svg class="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span id="quick-alerts-label" class="truncate">Alerts Off</span>
+        </button>
+      </div>
 
       <!-- Collapsible Quick Location & Fiqh Panel -->
       <section id="location-fiqh-panel" class="hidden panel-animate surface-card rounded-2xl p-4 mb-4 shadow-sm border-amber-400/50">
@@ -654,6 +770,140 @@
       </div>
     </main>
 
+
+    <!-- ==================== VIEW: QIBLA FINDER ==================== -->
+    <main id="view-qibla" class="hidden space-y-4">
+      <section class="islamic-hero rounded-3xl p-5 text-white shadow-lg text-center">
+        <div class="islamic-pattern"></div>
+        <div class="relative z-10">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200" data-i18n="qibla_subtitle">Direction to Kaaba</div>
+          <h2 class="text-xl font-extrabold mt-0.5" data-i18n="qibla_title">Qibla Finder</h2>
+          <p id="qibla-location-badge" class="text-xs text-emerald-100/90 mt-1">Doha, Qatar</p>
+
+          <!-- Animated Emerald & Gold Compass -->
+          <div class="relative mx-auto my-5 w-60 h-60 flex items-center justify-center">
+            <div id="qibla-compass-frame" class="relative w-60 h-60 rounded-full border-2 border-amber-300/45 bg-emerald-950/55 shadow-inner flex items-center justify-center transition-all duration-300">
+              <!-- Rotating Dial (turns with device heading) -->
+              <svg id="qibla-dial-svg" class="qibla-dial-ring absolute inset-0 w-full h-full" viewBox="0 0 240 240" aria-hidden="true">
+                <circle cx="120" cy="120" r="108" fill="none" stroke="rgba(251,191,36,0.28)" stroke-width="1.5" stroke-dasharray="2 8" />
+                <circle cx="120" cy="120" r="92" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <!-- Cardinal Directions -->
+                <text x="120" y="24" text-anchor="middle" fill="#FBBF24" font-size="14" font-weight="800">N</text>
+                <text x="218" y="125" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="12" font-weight="700">E</text>
+                <text x="120" y="226" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="12" font-weight="700">S</text>
+                <text x="22" y="125" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="12" font-weight="700">W</text>
+                <!-- Qibla Needle rotated inside the dial to exact Qibla bearing -->
+                <g id="qibla-needle-group" transform="rotate(252 120 120)">
+                  <line x1="120" y1="120" x2="120" y2="38" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round" />
+                  <polygon points="120,26 112,44 128,44" fill="#FBBF24" />
+                  <!-- Kaaba Cube Emblem near needle tip -->
+                  <rect x="111" y="48" width="18" height="18" rx="3" fill="#111827" stroke="#FBBF24" stroke-width="1.8" />
+                  <line x1="111" y1="53.5" x2="129" y2="53.5" stroke="#FBBF24" stroke-width="1.6" />
+                </g>
+              </svg>
+
+              <!-- Center Jewel -->
+              <div class="relative z-10 w-14 h-14 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border-4 border-emerald-950 shadow-lg flex flex-col items-center justify-center text-emerald-950">
+                <span id="qibla-angle-readout" class="text-sm font-extrabold leading-none">252°</span>
+                <span class="text-[9px] font-bold uppercase leading-tight mt-0.5">Qibla</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alignment Status Pill -->
+          <div id="qibla-align-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-amber-100 mb-3">
+            <span id="qibla-align-text">Face 252° from North</span>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 gap-2 text-center mt-1">
+            <div class="widget-strip rounded-2xl py-2.5 px-3">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-200" data-i18n="qibla_bearing_lbl">Qibla Bearing</div>
+              <div id="qibla-bearing-val" class="text-lg font-extrabold text-white mt-0.5">252°</div>
+            </div>
+            <div class="widget-strip rounded-2xl py-2.5 px-3">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-200" data-i18n="qibla_distance_lbl">Distance to Makkah</div>
+              <div id="qibla-distance-val" class="text-lg font-extrabold text-amber-200 mt-0.5">1,275 km</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Compass Controls -->
+      <section class="surface-card rounded-2xl p-4 shadow-sm space-y-3">
+        <button id="qibla-enable-compass-btn" type="button" class="tap-btn w-full py-3 px-4 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 shadow-sm inline-flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.8 9.2l-1.6 4.4-4.4 1.6 1.6-4.4 4.4-1.6z" />
+          </svg>
+          <span id="qibla-compass-btn-text" data-i18n="qibla_enable_compass">Enable Live Compass</span>
+        </button>
+
+        <div class="pt-1">
+          <div class="flex items-center justify-between text-[11px] text-dim mb-1">
+            <span data-i18n="qibla_manual_heading">Manual compass rotation (or rotate phone)</span>
+            <span id="qibla-heading-val" class="font-bold text-main">0°</span>
+          </div>
+          <input id="qibla-manual-slider" type="range" min="0" max="359" value="0" class="w-full accent-emerald-700 cursor-pointer" />
+        </div>
+
+        <p id="qibla-status-msg" class="text-[11px] text-dim leading-relaxed">
+          Hold your phone flat away from magnets. Move it in a figure-8 to calibrate if needed.
+        </p>
+
+        <button id="qibla-update-gps-btn" type="button" class="tap-btn w-full py-2.5 px-3 rounded-xl surface-subtle text-xs font-semibold text-main hover:border-emerald-500">
+          <span data-i18n="use_gps">Use My Current Location (GPS)</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW: HIJRI CALENDAR ==================== -->
+    <main id="view-hijri" class="hidden space-y-4">
+      <section class="surface-card rounded-3xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 id="hijri-cal-title" class="text-base sm:text-lg font-extrabold text-main">Hijri Calendar</h2>
+            <div id="hijri-cal-greg-subtitle" class="text-xs font-medium text-emerald-700 dark:text-emerald-400"></div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="hijri-prev-month-btn" type="button" aria-label="Previous month" class="tap-btn h-8 w-8 rounded-xl surface-subtle inline-flex items-center justify-center text-main">
+              <svg class="w-4 h-4 rtl-flip" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            <button id="hijri-today-btn" type="button" data-i18n="today" class="tap-btn h-8 px-2.5 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 border border-emerald-600/20 text-xs font-semibold">Today</button>
+            <button id="hijri-next-month-btn" type="button" aria-label="Next month" class="tap-btn h-8 w-8 rounded-xl surface-subtle inline-flex items-center justify-center text-main">
+              <svg class="w-4 h-4 rtl-flip" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Day of week headers -->
+        <div id="hijri-cal-weekdays" class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-dim mb-1.5"></div>
+
+        <!-- Monthly Calendar Cells -->
+        <div id="hijri-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </section>
+
+      <!-- Selected Day Detail Card -->
+      <section id="hijri-selected-day-card" class="surface-card rounded-2xl p-4 shadow-sm hidden">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div id="hijri-sel-primary" class="text-base font-extrabold text-main"></div>
+            <div id="hijri-sel-secondary" class="text-xs font-medium text-dim mt-0.5"></div>
+            <div id="hijri-sel-event" class="hidden mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/25 text-xs font-semibold"></div>
+          </div>
+          <button id="hijri-log-day-btn" type="button" class="hidden tap-btn px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold shrink-0">
+            <span data-i18n="hijri_log_day">Log Day</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Islamic Observances in This Month -->
+      <section class="surface-card rounded-2xl p-4 shadow-sm">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-dim mb-2.5" data-i18n="hijri_events_title">Islamic Dates This Month</h3>
+        <div id="hijri-month-events" class="space-y-2 text-xs"></div>
+      </section>
+    </main>
+
     <!-- ==================== VIEW 3: INSIGHTS ==================== -->
     <main id="view-insights" class="hidden">
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl surface-subtle mb-4">
@@ -860,6 +1110,28 @@
         </div>
       </section>
 
+      <!-- Prayer Start Notifications (Adhan Alerts) -->
+      <section class="surface-card rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-dim" data-i18n="notif_section_title">Prayer Start Notifications</h2>
+            <p class="text-[11px] text-dim mt-0.5" data-i18n="notif_section_sub">Receive an alert right when each prayer begins</p>
+          </div>
+          <button id="toggle-notif-master-btn" type="button" role="switch" aria-checked="false" class="switch-track relative inline-flex items-center px-0.5 bg-slate-300 dark:bg-slate-600">
+            <span id="toggle-notif-master-thumb" class="switch-thumb translate-x-0"></span>
+          </button>
+        </div>
+
+        <div id="notif-prayer-toggles" class="grid grid-cols-5 gap-1.5 mb-3"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="notif-status-text" class="text-[11px] text-dim">Alerts are off</span>
+          <button id="test-notif-btn" type="button" class="tap-btn px-3 py-1.5 rounded-xl surface-subtle text-xs font-semibold text-main hover:border-emerald-500">
+            <span data-i18n="notif_test_btn">Test Alert</span>
+          </button>
+        </div>
+      </section>
+
       <!-- Export & Backup -->
       <section class="surface-card rounded-2xl p-4 shadow-sm">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-dim mb-3" data-i18n="export_backup">Export &amp; Backup</h2>
@@ -919,20 +1191,20 @@
 
   <!-- ==================== BOTTOM NAVIGATION ==================== -->
   <nav aria-label="Primary navigation" class="bottom-nav fixed bottom-0 inset-x-0 backdrop-blur-md z-30">
-    <div class="max-w-xl mx-auto px-2 pt-2 grid grid-cols-4 gap-1">
-      <button id="nav-salah-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-emerald-700 dark:text-emerald-400 font-bold text-[11px]">
+    <div class="max-w-xl mx-auto px-1.5 pt-1.5 grid grid-cols-5 gap-0.5">
+      <button id="nav-salah-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
         <!-- Male doing Sajda icon -->
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="18.2" cy="15.8" r="2" fill="currentColor" stroke="none" />
           <path d="M4.2 18h4.9l-1-4.8c-.2-1 .6-1.9 1.6-1.7l5 1.1c.7.2 1.2.8 1.2 1.5V18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M2.5 20h19" stroke-width="1.6" stroke-linecap="round" />
         </svg>
-        <span data-i18n="nav_salah">Salah</span>
+        <span data-i18n="nav_salah" class="truncate max-w-full">Salah</span>
       </button>
 
-      <button id="nav-dhikr-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[11px]">
+      <button id="nav-dhikr-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[10px]">
         <!-- Tasbeeh beads icon -->
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="9.5" r="6.1" stroke-width="1.1" opacity="0.5" />
           <circle cx="12" cy="3.4" r="1.35" fill="currentColor" stroke="none" />
           <circle cx="15.6" cy="4.6" r="1.35" fill="currentColor" stroke="none" />
@@ -946,22 +1218,30 @@
           <rect x="10.8" y="15" width="2.4" height="3.2" rx="1.2" fill="currentColor" stroke="none" />
           <path d="M12 18.2v3M12 18.2l-1.5 2.7M12 18.2l1.5 2.7" stroke-width="1.4" stroke-linecap="round" />
         </svg>
-        <span data-i18n="nav_dhikr">Dhikr</span>
+        <span data-i18n="nav_dhikr" class="truncate max-w-full">Dhikr</span>
       </button>
 
-      <button id="nav-insights-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[11px]">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+      <button id="nav-qibla-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[10px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.8 9.2l-1.6 4.4-4.4 1.6 1.6-4.4 4.4-1.6z" />
+        </svg>
+        <span data-i18n="nav_qibla" class="truncate max-w-full">Qibla</span>
+      </button>
+
+      <button id="nav-hijri-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[10px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path stroke-linecap="round" d="M8 3v4M16 3v4M3 10h18" />
+        </svg>
+        <span data-i18n="nav_hijri" class="truncate max-w-full">Hijri</span>
+      </button>
+
+      <button id="nav-insights-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[10px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16v-5m5 5V7m5 9v-8" />
         </svg>
-        <span data-i18n="nav_insights">Insights</span>
-      </button>
-
-      <button id="nav-settings-btn" type="button" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[11px]">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317a1.724 1.724 0 013.35 0 1.724 1.724 0 002.573 1.066 1.724 1.724 0 012.37 2.37 1.724 1.724 0 001.065 2.572 1.724 1.724 0 010 3.35 1.724 1.724 0 00-1.066 2.573 1.724 1.724 0 01-2.37 2.37 1.724 1.724 0 00-2.572 1.065 1.724 1.724 0 01-3.35 0 1.724 1.724 0 00-2.573-1.066 1.724 1.724 0 01-2.37-2.37 1.724 1.724 0 00-1.065-2.572 1.724 1.724 0 010-3.35 1.724 1.724 0 001.066-2.573 1.724 1.724 0 012.37-2.37c.996.608 2.296.07 2.572-1.065z" />
-          <circle cx="12" cy="12" r="3" />
-        </svg>
-        <span data-i18n="nav_settings">Settings</span>
+        <span data-i18n="nav_insights" class="truncate max-w-full">Insights</span>
       </button>
     </div>
   </nav>
@@ -989,6 +1269,7 @@
     // =========================================================================
     const I18N = {
       en: {
+        nav_qibla: 'Qibla', nav_hijri: 'Hijri', alerts_on: 'Alerts On', alerts_off: 'Alerts Off', qibla_title: 'Qibla Finder', qibla_subtitle: 'Direction to Kaaba', qibla_bearing_lbl: 'Qibla Bearing', qibla_distance_lbl: 'Distance to Makkah', qibla_enable_compass: 'Enable Live Compass', qibla_manual_heading: 'Manual compass rotation', qibla_aligned: 'Aligned with Qibla!', hijri_events_title: 'Islamic Dates This Month', hijri_log_day: 'Log Day', hijri_no_events: 'No major observances this month.', notif_section_title: 'Prayer Start Notifications', notif_section_sub: 'Receive an alert right when each prayer begins', notif_test_btn: 'Test Alert',
         dir: 'ltr', locale: 'en-US',
         app_name: 'Noor', greeting: 'Assalamu Alaikum', streak: '{n}d streak',
         today: 'Today', nav_salah: 'Salah', nav_dhikr: 'Dhikr', nav_insights: 'Insights', nav_settings: 'Settings',
@@ -1033,6 +1314,7 @@
         prayers: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
       },
       ar: {
+        nav_qibla: 'القبلة', nav_hijri: 'الهجري', alerts_on: 'التنبيهات مفعّلة', alerts_off: 'التنبيهات متوقفة', qibla_title: 'تحديد القبلة', qibla_subtitle: 'الاتجاه نحو الكعبة', qibla_bearing_lbl: 'زاوية القبلة', qibla_distance_lbl: 'المسافة إلى مكة', qibla_enable_compass: 'تفعيل البوصلة المباشرة', qibla_manual_heading: 'تدوير البوصلة يدوياً', qibla_aligned: 'أنت باتجاه القبلة!', hijri_events_title: 'المناسبات الإسلامية هذا الشهر', hijri_log_day: 'تسجيل اليوم', hijri_no_events: 'لا توجد مناسبات كبرى هذا الشهر.', notif_section_title: 'إشعارات دخول وقت الصلاة', notif_section_sub: 'احصل على تنبيه فور دخول وقت كل صلاة', notif_test_btn: 'تجربة التنبيه',
         dir: 'rtl', locale: 'ar',
         app_name: 'نور', greeting: 'السلام عليكم', streak: 'سلسلة {n} يوم',
         today: 'اليوم', nav_salah: 'الصلاة', nav_dhikr: 'الذكر', nav_insights: 'الإحصائيات', nav_settings: 'الإعدادات',
@@ -1077,6 +1359,7 @@
         prayers: { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' }
       },
       ur: {
+        nav_qibla: 'قبلہ', nav_hijri: 'ہجری', alerts_on: 'الارٹس آن', alerts_off: 'الارٹس آف', qibla_title: 'قبلہ نما', qibla_subtitle: 'کعبہ کی سمت', qibla_bearing_lbl: 'قبلہ کا زاویہ', qibla_distance_lbl: 'مکہ کا فاصلہ', qibla_enable_compass: 'لائیو کمپاس آن کریں', qibla_manual_heading: 'کمپاس خود گھمائیں', qibla_aligned: 'آپ قبلہ رخ ہیں!', hijri_events_title: 'اس ماہ کے اسلامی ایام', hijri_log_day: 'یہ دن لاگ کریں', hijri_no_events: 'اس ماہ کوئی بڑا اسلامی دن نہیں۔', notif_section_title: 'نماز کے آغاز کے نوٹیفکیشن', notif_section_sub: 'ہر نماز کے وقت کے آغاز پر اطلاع حاصل کریں', notif_test_btn: 'الارٹ ٹیسٹ کریں',
         dir: 'rtl', locale: 'ur-PK',
         app_name: 'نور', greeting: 'السلام علیکم', streak: '{n} دن کا تسلسل',
         today: 'آج', nav_salah: 'نماز', nav_dhikr: 'ذکر', nav_insights: 'خلاصہ', nav_settings: 'ترتیبات',
@@ -1121,6 +1404,7 @@
         prayers: { Fajr: 'فجر', Dhuhr: 'ظہر', Asr: 'عصر', Maghrib: 'مغرب', Isha: 'عشاء' }
       },
       id: {
+        nav_qibla: 'Kiblat', nav_hijri: 'Hijriah', alerts_on: 'Notif Aktif', alerts_off: 'Notif Mati', qibla_title: 'Arah Kiblat', qibla_subtitle: "Arah menuju Ka'bah", qibla_bearing_lbl: 'Sudut Kiblat', qibla_distance_lbl: 'Jarak ke Makkah', qibla_enable_compass: 'Aktifkan Kompas Langsung', qibla_manual_heading: 'Putar kompas manual', qibla_aligned: 'Tepat menghadap Kiblat!', hijri_events_title: 'Hari Besar Islam Bulan Ini', hijri_log_day: 'Catat Hari', hijri_no_events: 'Tidak ada peringatan besar bulan ini.', notif_section_title: 'Notifikasi Awal Waktu Shalat', notif_section_sub: 'Terima pemberitahuan tepat saat waktu shalat tiba', notif_test_btn: 'Uji Notifikasi',
         dir: 'ltr', locale: 'id-ID',
         app_name: 'Noor', greeting: 'Assalamu Alaikum', streak: '{n}h beruntun',
         today: 'Hari Ini', nav_salah: 'Shalat', nav_dhikr: 'Dzikir', nav_insights: 'Statistik', nav_settings: 'Pengaturan',
@@ -1165,6 +1449,7 @@
         prayers: { Fajr: 'Subuh', Dhuhr: 'Dzuhur', Asr: 'Ashar', Maghrib: 'Maghrib', Isha: 'Isya' }
       },
       tr: {
+        nav_qibla: 'Kıble', nav_hijri: 'Hicri', alerts_on: 'Bildirim Açık', alerts_off: 'Bildirim Kapalı', qibla_title: 'Kıble Bulucu', qibla_subtitle: 'Kabe Yönü', qibla_bearing_lbl: 'Kıble Açısı', qibla_distance_lbl: "Mekke'ye Mesafe", qibla_enable_compass: 'Canlı Pusulayı Aç', qibla_manual_heading: 'Manuel pusula dönüşü', qibla_aligned: 'Kıble yönündesiniz!', hijri_events_title: 'Bu Aydaki Önemli İslami Günler', hijri_log_day: 'Günü Kaydet', hijri_no_events: 'Bu ay önemli bir gün bulunmuyor.', notif_section_title: 'Namaz Vakti Bildirimleri', notif_section_sub: 'Her namaz vakti girdiğinde bildirim alın', notif_test_btn: 'Bildirim Testi',
         dir: 'ltr', locale: 'tr-TR',
         app_name: 'Noor', greeting: 'Esselamü Aleyküm', streak: '{n} gün seri',
         today: 'Bugün', nav_salah: 'Namaz', nav_dhikr: 'Zikir', nav_insights: 'Analiz', nav_settings: 'Ayarlar',
@@ -1209,6 +1494,7 @@
         prayers: { Fajr: 'Sabah', Dhuhr: 'Öğle', Asr: 'İkindi', Maghrib: 'Akşam', Isha: 'Yatsı' }
       },
       bn: {
+        nav_qibla: 'কিবলা', nav_hijri: 'হিজরি', alerts_on: 'অ্যালার্ট চালু', alerts_off: 'অ্যালার্ট বন্ধ', qibla_title: 'কিবলা ফাইন্ডার', qibla_subtitle: 'কাবার দিক', qibla_bearing_lbl: 'কিবলার কোণ', qibla_distance_lbl: 'মক্কার দূরত্ব', qibla_enable_compass: 'লাইভ কম্পাস চালু করুন', qibla_manual_heading: 'ম্যানুয়াল কম্পাস ঘোরান', qibla_aligned: 'কিবলামুখী হয়েছেন!', hijri_events_title: 'এই মাসের ইসলামিক তারিখ', hijri_log_day: 'দিন লগ করুন', hijri_no_events: 'এই মাসে কোনো প্রধান দিবস নেই।', notif_section_title: 'নামাজ শুরুর নোটিফিকেশন', notif_section_sub: 'প্রতিটি নামাজ শুরু হলেই অ্যালার্ট পান', notif_test_btn: 'অ্যালার্ট টেস্ট',
         dir: 'ltr', locale: 'bn-BD',
         app_name: 'নূর', greeting: 'আসসালামু আলাইকুম', streak: '{n} দিন ধারাবাহিক',
         today: 'আজ', nav_salah: 'নামাজ', nav_dhikr: 'জিকির', nav_insights: 'রিপোর্ট', nav_settings: 'সেটিংস',
@@ -1253,6 +1539,7 @@
         prayers: { Fajr: 'ফজর', Dhuhr: 'যোহর', Asr: 'আসর', Maghrib: 'মাগরিব', Isha: 'এশা' }
       },
       ms: {
+        nav_qibla: 'Kiblat', nav_hijri: 'Hijrah', alerts_on: 'Notis Hidup', alerts_off: 'Notis Mati', qibla_title: 'Arah Kiblat', qibla_subtitle: 'Arah ke Kaabah', qibla_bearing_lbl: 'Sudut Kiblat', qibla_distance_lbl: 'Jarak ke Makkah', qibla_enable_compass: 'Aktifkan Kompas Langsung', qibla_manual_heading: 'Putar kompas manual', qibla_aligned: 'Tepat menghadap Kiblat!', hijri_events_title: 'Tarikh Islam Bulan Ini', hijri_log_day: 'Rekod Hari', hijri_no_events: 'Tiada tarikh utama bulan ini.', notif_section_title: 'Notifikasi Awal Waktu Solat', notif_section_sub: 'Terima amaran tepat apabila waktu solat masuk', notif_test_btn: 'Uji Amaran',
         dir: 'ltr', locale: 'ms-MY',
         app_name: 'Noor', greeting: 'Assalamualaikum', streak: '{n} hari berturut',
         today: 'Hari Ini', nav_salah: 'Solat', nav_dhikr: 'Zikir', nav_insights: 'Statistik', nav_settings: 'Tetapan',
@@ -1297,6 +1584,7 @@
         prayers: { Fajr: 'Subuh', Dhuhr: 'Zohor', Asr: 'Asar', Maghrib: 'Maghrib', Isha: 'Isyak' }
       },
       fr: {
+        nav_qibla: 'Qibla', nav_hijri: 'Hégire', alerts_on: 'Alertes ON', alerts_off: 'Alertes OFF', qibla_title: 'Boussole Qibla', qibla_subtitle: 'Direction de la Kaaba', qibla_bearing_lbl: 'Azimut Qibla', qibla_distance_lbl: 'Distance de La Mecque', qibla_enable_compass: 'Activer la boussole', qibla_manual_heading: 'Rotation manuelle', qibla_aligned: 'Aligné vers la Qibla !', hijri_events_title: 'Dates islamiques ce mois-ci', hijri_log_day: 'Enregistrer', hijri_no_events: 'Aucun événement majeur ce mois-ci.', notif_section_title: 'Notifications de prière', notif_section_sub: 'Recevez une alerte au début de chaque prière', notif_test_btn: 'Tester',
         dir: 'ltr', locale: 'fr-FR',
         app_name: 'Noor', greeting: 'Assalamu Alaykum', streak: 'Série {n}j',
         today: "Aujourd'hui", nav_salah: 'Salat', nav_dhikr: 'Dhikr', nav_insights: 'Bilan', nav_settings: 'Réglages',
@@ -1341,6 +1629,7 @@
         prayers: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
       },
       hi: {
+        nav_qibla: 'क़िबला', nav_hijri: 'हिजरी', alerts_on: 'अलर्ट चालू', alerts_off: 'अलर्ट बंद', qibla_title: 'क़िबला फ़ाइंडर', qibla_subtitle: 'काबा की दिशा', qibla_bearing_lbl: 'क़िबला कोण', qibla_distance_lbl: 'मक्का की दूरी', qibla_enable_compass: 'लाइव कंपास चालू करें', qibla_manual_heading: 'मैन्युअल कंपास घुमाएँ', qibla_aligned: 'क़िबला की सीध में!', hijri_events_title: 'इस माह की इस्लामी तिथियाँ', hijri_log_day: 'दिन लॉग करें', hijri_no_events: 'इस माह कोई प्रमुख तिथि नहीं।', notif_section_title: 'नमाज़ शुरुआत नोटिफ़िकेशन', notif_section_sub: 'हर नमाज़ शुरू होते ही अलर्ट पाएँ', notif_test_btn: 'अलर्ट टेस्ट',
         dir: 'ltr', locale: 'hi-IN',
         app_name: 'नूर', greeting: 'अस्सलामु अलैकुम', streak: '{n} दिन लगातार',
         today: 'आज', nav_salah: 'नमाज़', nav_dhikr: 'ज़िक्र', nav_insights: 'रिपोर्ट', nav_settings: 'सेटिंग्स',
@@ -1575,6 +1864,10 @@
           showExcused: true,
           showPastQaza: true,
           lang: 'en',
+          notifications: {
+            enabled: false,
+            prayers: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }
+          },
           theme: 'light',
           reminderFreq: 'weekly',
           lastBackupAt: null,
@@ -1602,7 +1895,11 @@
             settings: {
               ...defaults.settings,
               ...(p.settings || {}),
-              prayerLoc: { ...defaults.settings.prayerLoc, ...(p.settings?.prayerLoc || {}) }
+              prayerLoc: { ...defaults.settings.prayerLoc, ...(p.settings?.prayerLoc || {}) },
+              notifications: {
+                enabled: Boolean(p.settings?.notifications?.enabled),
+                prayers: { ...defaults.settings.notifications.prayers, ...(p.settings?.notifications?.prayers || {}) }
+              }
             }
           };
         }
@@ -1862,6 +2159,8 @@
       }
       renderSalah();
       updateCountdownUI();
+      if (typeof scheduleNativePrayerNotifications === 'function') scheduleNativePrayerNotifications();
+      if (state.activeTab === 'qibla' && typeof renderQibla === 'function') renderQibla();
     }
 
     function getNextPrayerInfo() {
@@ -1923,6 +2222,11 @@
       kickerEl.textContent = info.isTomorrow ? t('next_prayer_tomorrow') : t('upcoming_prayer');
       headlineEl.textContent = `${tPrayer(info.prayer.id)} · ${format24To12(info.timeStr)}`;
       countEl.textContent = t('adhan_in', { t: parts.join(' ') });
+
+      // Check exact prayer-start notification trigger (in-app / web)
+      if (typeof checkPrayerStartNotifications === 'function') {
+        checkPrayerStartNotifications();
+      }
     }
 
     function startCountdownLoop() {
@@ -2061,6 +2365,36 @@
       const fiqhShort = Number(loc.school) === 1 ? t('fiqh_hanafi') : t('fiqh_shafii');
       const cityShort = (loc.label || loc.city || 'Location').split(',')[0];
       document.getElementById('hero-location-label').textContent = `${cityShort} · ${fiqhShort}`;
+      const fullLocEl = document.getElementById('widget-location-full');
+      if (fullLocEl) fullLocEl.textContent = `${loc.label || `${loc.city}, ${loc.country}`} · ${fiqhShort}`;
+      const hijriWidEl = document.getElementById('widget-hijri-date');
+      if (hijriWidEl) hijriWidEl.textContent = formatHijri(state.selectedDate);
+
+      // Notification indicator pills
+      const notifOn = Boolean(state.settings.notifications?.enabled);
+      const nDot = document.getElementById('hero-notif-dot');
+      if (nDot) nDot.classList.toggle('hidden', !notifOn);
+      const qAlertsLbl = document.getElementById('quick-alerts-label');
+      if (qAlertsLbl) qAlertsLbl.textContent = notifOn ? t('alerts_on') : t('alerts_off');
+
+      // Populate 5-Prayer Horizontal Strip inside the Noor Widget
+      const stripEl = document.getElementById('widget-prayer-strip');
+      if (stripEl) {
+        const todayIsoNow = getTodayISO();
+        const nextInf = state.selectedDate === todayIsoNow ? getNextPrayerInfo() : null;
+        const nextPid = nextInf && !nextInf.isTomorrow ? nextInf.prayer.id : null;
+        stripEl.innerHTML = PRAYERS.map((p) => {
+          const tRaw = state.prayerTimes && state.prayerTimes[p.id] ? format24To12(state.prayerTimes[p.id]) : '--:--';
+          const shortT = tRaw.replace(' AM', 'a').replace(' PM', 'p');
+          const activeStrip = p.id === nextPid;
+          return `
+            <div class="rounded-xl py-1.5 px-0.5 transition-all ${activeStrip ? 'widget-prayer-active' : ''}">
+              <div class="text-[10px] font-bold ${activeStrip ? 'text-amber-200' : 'text-emerald-100/90'} truncate">${tPrayer(p.id)}</div>
+              <div class="text-[10px] sm:text-[11px] font-extrabold ${activeStrip ? 'text-white' : 'text-white/85'} mt-0.5 whitespace-nowrap">${shortT}</div>
+            </div>
+          `;
+        }).join('');
+      }
 
       const dayLog = state.salahLogs[state.selectedDate] || {};
       const { grand } = computeSalahForDates([state.selectedDate]);
@@ -2547,6 +2881,7 @@
       };
       setSwitch('toggle-excused-btn', 'toggle-excused-thumb', state.settings.showExcused);
       setSwitch('toggle-pqaza-btn', 'toggle-pqaza-thumb', state.settings.showPastQaza);
+      if (typeof renderNotificationSettings === 'function') renderNotificationSettings();
 
       const freq = state.settings.reminderFreq || 'weekly';
       document.getElementById('backup-freq-select').value = freq;
@@ -2592,8 +2927,9 @@
       nextBtn.disabled = isToday;
       nextBtn.classList.toggle('opacity-35', isToday);
 
-      ['salah', 'dhikr', 'insights', 'settings'].forEach((tab) => {
+      ['salah', 'dhikr', 'qibla', 'hijri', 'insights', 'settings'].forEach((tab) => {
         const viewEl = document.getElementById(`view-${tab}`);
+        if (!viewEl) return;
         const isActive = state.activeTab === tab;
         const wasHidden = viewEl.classList.contains('hidden');
         viewEl.classList.toggle('hidden', !isActive);
@@ -2603,10 +2939,18 @@
           viewEl.classList.add('tab-animate');
         }
         const navBtn = document.getElementById(`nav-${tab}-btn`);
-        navBtn.className = isActive
-          ? 'nav-item-active tap-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-emerald-700 dark:text-emerald-400 bg-emerald-600/10 font-bold text-[11px]'
-          : 'tap-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[11px] hover:text-main';
+        if (navBtn) {
+          navBtn.className = isActive
+            ? 'nav-item-active tap-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-emerald-700 dark:text-emerald-400 bg-emerald-600/10 font-bold text-[10px]'
+            : 'tap-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-dim font-medium text-[10px] hover:text-main';
+        }
       });
+      const gearBtn = document.getElementById('header-settings-btn');
+      if (gearBtn) {
+        gearBtn.className = state.activeTab === 'settings'
+          ? 'tap-btn w-9 h-9 rounded-xl bg-emerald-700 text-white inline-flex items-center justify-center shadow-sm'
+          : 'tap-btn w-9 h-9 rounded-xl surface-card inline-flex items-center justify-center text-sub hover:text-emerald-600';
+      }
 
       const isSalahIns = state.insightsTab === 'salah';
       document.getElementById('insights-salah-panel').classList.toggle('hidden', !isSalahIns);
@@ -2620,6 +2964,8 @@
 
       renderSalah();
       renderDhikr();
+      if (state.activeTab === 'qibla' && typeof renderQibla === 'function') renderQibla();
+      if (state.activeTab === 'hijri' && typeof renderHijriCalendar === 'function') renderHijriCalendar();
       if (state.activeTab === 'insights') {
         renderSalahInsights();
         renderDhikrInsights();
@@ -2969,7 +3315,7 @@
     // =========================================================================
     // 9. EVENT LISTENERS
     // =========================================================================
-    ['salah', 'dhikr', 'insights', 'settings'].forEach((tab) => {
+    ['salah', 'dhikr', 'qibla', 'hijri', 'insights'].forEach((tab) => {
       document.getElementById(`nav-${tab}-btn`).addEventListener('click', () => {
         state.activeTab = tab;
         render();
@@ -3290,6 +3636,474 @@
       const chev = document.getElementById('install-guide-chevron');
       const hidden = body.classList.toggle('hidden');
       chev.classList.toggle('rotate-180', !hidden);
+    });
+
+
+    // =========================================================================
+    // 10. PRAYER START NOTIFICATIONS (WEB + CAPACITOR iOS LOCAL NOTIFICATIONS)
+    // =========================================================================
+    let firedNotifsToday = {};
+
+    function playGentleAdhanChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99]; // calm soft triad
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.10, ctx.currentTime + i * 0.16 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.75);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.8);
+        });
+      } catch (e) { /* ignore audio block */ }
+    }
+
+    function ensureNotifConfig() {
+      if (!state.settings.notifications) {
+        state.settings.notifications = {
+          enabled: false,
+          prayers: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }
+        };
+      }
+      return state.settings.notifications;
+    }
+
+    async function requestNotificationPermission() {
+      // Native Capacitor iOS app path
+      const capNotif = window.Capacitor?.Plugins?.LocalNotifications;
+      if (capNotif) {
+        const res = await capNotif.requestPermissions();
+        return res.display === 'granted';
+      }
+      // Browser / Web App path
+      if (!('Notification' in window)) return false;
+      if (Notification.permission === 'granted') return true;
+      if (Notification.permission === 'denied') return false;
+      const perm = await Notification.requestPermission();
+      return perm === 'granted';
+    }
+
+    async function scheduleNativePrayerNotifications() {
+      const cfg = ensureNotifConfig();
+      const capNotif = window.Capacitor?.Plugins?.LocalNotifications;
+      if (!capNotif || !state.todayPrayerTimes) return;
+      try {
+        // Clear previous prayer reminders (IDs 1001..1005)
+        await capNotif.cancel({ notifications: [1001, 1002, 1003, 1004, 1005].map((id) => ({ id })) });
+        if (!cfg.enabled) return;
+        const now = new Date();
+        const toSchedule = [];
+        PRAYERS.forEach((p, idx) => {
+          if (!cfg.prayers[p.id]) return;
+          const tStr = state.todayPrayerTimes[p.id];
+          if (!tStr) return;
+          const [hh, mm] = tStr.split(':').map(Number);
+          const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+          if (at <= now) at.setDate(at.getDate() + 1); // schedule next occurrence
+          toSchedule.push({
+            id: 1001 + idx,
+            title: `${tPrayer(p.id)} · ${format24To12(tStr)}`,
+            body: `Time for ${tPrayer(p.id)} prayer (${state.settings.prayerLoc.label || state.settings.prayerLoc.city}).`,
+            schedule: { at, every: 'day', allowWhileIdle: true },
+            sound: 'default'
+          });
+        });
+        if (toSchedule.length > 0) {
+          await capNotif.schedule({ notifications: toSchedule });
+        }
+      } catch (e) { /* native scheduling unavailable */ }
+    }
+
+    function sendPrayerAlert(title, body) {
+      playGentleAdhanChime();
+      const capNotif = window.Capacitor?.Plugins?.LocalNotifications;
+      if (capNotif) {
+        capNotif.schedule({
+          notifications: [{ id: 9999, title, body, schedule: { at: new Date(Date.now() + 800) } }]
+        }).catch(() => {});
+        return;
+      }
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch (e) { /* fallback */ }
+      }
+    }
+
+    function checkPrayerStartNotifications() {
+      const cfg = ensureNotifConfig();
+      if (!cfg.enabled || !state.todayPrayerTimes) return;
+      const now = new Date();
+      const todayISO = getTodayISO();
+      const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      PRAYERS.forEach((p) => {
+        if (!cfg.prayers[p.id]) return;
+        const pTime = String(state.todayPrayerTimes[p.id] || '').split(' ')[0];
+        if (pTime && pTime === nowHHMM) {
+          const key = `${todayISO}|${p.id}|${pTime}`;
+          if (!firedNotifsToday[key]) {
+            firedNotifsToday[key] = true;
+            sendPrayerAlert(
+              `${tPrayer(p.id)} · ${format24To12(pTime)}`,
+              `It is now time for ${tPrayer(p.id)} prayer.`
+            );
+          }
+        }
+      });
+    }
+
+    function renderNotificationSettings() {
+      const cfg = ensureNotifConfig();
+      const masterBtn = document.getElementById('toggle-notif-master-btn');
+      const masterThumb = document.getElementById('toggle-notif-master-thumb');
+      if (masterBtn && masterThumb) {
+        masterBtn.setAttribute('aria-checked', String(cfg.enabled));
+        masterBtn.className = `switch-track relative inline-flex items-center px-0.5 ${cfg.enabled ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'}`;
+        masterThumb.className = `switch-thumb ${cfg.enabled ? 'translate-x-4' : 'translate-x-0'}`;
+      }
+      const grid = document.getElementById('notif-prayer-toggles');
+      if (grid) {
+        grid.innerHTML = PRAYERS.map((p) => {
+          const on = cfg.enabled && cfg.prayers[p.id];
+          return `
+            <button type="button" data-notif-prayer="${p.id}" ${cfg.enabled ? '' : 'disabled'}
+              class="tap-btn py-2 px-1 rounded-xl border text-[11px] font-bold transition-all ${
+                on ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'surface-subtle text-dim border-soft'
+              } ${cfg.enabled ? '' : 'opacity-45 cursor-not-allowed'}">
+              ${tPrayer(p.id)}
+            </button>
+          `;
+        }).join('');
+      }
+      const statusEl = document.getElementById('notif-status-text');
+      if (statusEl) {
+        if (!cfg.enabled) statusEl.textContent = t('alerts_off');
+        else if (window.Capacitor?.Plugins?.LocalNotifications) statusEl.textContent = 'Native iOS prayer alerts scheduled daily';
+        else if ('Notification' in window && Notification.permission === 'granted') statusEl.textContent = 'Alerts active (fires at start of each selected prayer)';
+        else statusEl.textContent = 'Alerts enabled with in-app chime';
+      }
+    }
+
+    async function toggleMasterNotifications() {
+      const cfg = ensureNotifConfig();
+      if (!cfg.enabled) {
+        await requestNotificationPermission();
+        cfg.enabled = true;
+      } else {
+        cfg.enabled = false;
+      }
+      saveAll();
+      scheduleNativePrayerNotifications();
+      renderNotificationSettings();
+      renderSalah();
+    }
+
+    // =========================================================================
+    // 11. QIBLA FINDER (GREAT-CIRCLE BEARING + DISTANCE + LIVE COMPASS)
+    // =========================================================================
+    const KAABA_LAT = 21.422487;
+    const KAABA_LNG = 39.826206;
+    let qiblaDeviceHeading = 0;
+    let qiblaCompassActive = false;
+
+    function getActiveCoordinates() {
+      const loc = state.settings.prayerLoc || {};
+      if (loc.mode === 'gps' && loc.lat != null && loc.lng != null) {
+        return { lat: Number(loc.lat), lng: Number(loc.lng) };
+      }
+      const key = String(loc.city || 'doha').trim().toLowerCase();
+      const hit = FALLBACK_CITY_COORDS[key] || FALLBACK_CITY_COORDS['doha'];
+      return { lat: hit.lat, lng: hit.lng };
+    }
+
+    function computeQiblaMetrics(lat, lng) {
+      const rad = Math.PI / 180;
+      const deg = 180 / Math.PI;
+      const phi1 = lat * rad;
+      const phi2 = KAABA_LAT * rad;
+      const dLon = (KAABA_LNG - lng) * rad;
+      const y = Math.sin(dLon) * Math.cos(phi2);
+      const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
+      const bearing = ((Math.atan2(y, x) * deg) + 360) % 360;
+
+      // Haversine distance in km
+      const dLat = (KAABA_LAT - lat) * rad;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(phi1) * Math.cos(phi2) * Math.sin(dLon / 2) ** 2;
+      const distKm = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      return { bearing: Math.round(bearing), distanceKm: distKm };
+    }
+
+    function renderQibla() {
+      const coords = getActiveCoordinates();
+      const { bearing, distanceKm } = computeQiblaMetrics(coords.lat, coords.lng);
+      const loc = state.settings.prayerLoc || {};
+      document.getElementById('qibla-location-badge').textContent = loc.label || `${loc.city || 'Doha'}, ${loc.country || 'Qatar'}`;
+      document.getElementById('qibla-angle-readout').textContent = `${bearing}°`;
+      document.getElementById('qibla-bearing-val').textContent = `${bearing}°`;
+      document.getElementById('qibla-distance-val').textContent = `${fmtNum(distanceKm)} km`;
+      document.getElementById('qibla-heading-val').textContent = `${Math.round(qiblaDeviceHeading)}°`;
+
+      const dial = document.getElementById('qibla-dial-svg');
+      const needle = document.getElementById('qibla-needle-group');
+      if (needle) needle.setAttribute('transform', `rotate(${bearing} 120 120)`);
+      if (dial) dial.style.transform = `rotate(${-qiblaDeviceHeading}deg)`;
+
+      let diff = Math.abs(((bearing - qiblaDeviceHeading + 540) % 360) - 180);
+      const aligned = diff <= 5;
+      const frame = document.getElementById('qibla-compass-frame');
+      const pill = document.getElementById('qibla-align-pill');
+      const alignTxt = document.getElementById('qibla-align-text');
+      if (frame) frame.classList.toggle('qibla-aligned', aligned);
+      if (alignTxt && pill) {
+        if (aligned) {
+          alignTxt.textContent = `✓ ${t('qibla_aligned')}`;
+          pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 text-emerald-950 text-xs font-extrabold mb-3 shadow';
+        } else {
+          const turnDir = ((bearing - qiblaDeviceHeading + 360) % 360) <= 180 ? 'right' : 'left';
+          alignTxt.textContent = qiblaCompassActive
+            ? `Turn ${Math.round(diff)}° ${turnDir} toward Qibla`
+            : `Qibla is ${bearing}° from North`;
+          pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-amber-100 mb-3';
+        }
+      }
+    }
+
+    function handleDeviceOrientation(e) {
+      let heading = null;
+      if (typeof e.webkitCompassHeading === 'number') {
+        heading = e.webkitCompassHeading;
+      } else if (typeof e.alpha === 'number') {
+        heading = (360 - e.alpha) % 360;
+      }
+      if (heading !== null && Number.isFinite(heading)) {
+        qiblaDeviceHeading = heading;
+        const slider = document.getElementById('qibla-manual-slider');
+        if (slider) slider.value = String(Math.round(heading));
+        renderQibla();
+      }
+    }
+
+    async function enableLiveCompass() {
+      const status = document.getElementById('qibla-status-msg');
+      const btnText = document.getElementById('qibla-compass-btn-text');
+      if (qiblaCompassActive) {
+        window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+        window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+        qiblaCompassActive = false;
+        if (btnText) btnText.textContent = t('qibla_enable_compass');
+        if (status) status.textContent = 'Live compass paused. Use the slider to rotate manually.';
+        renderQibla();
+        return;
+      }
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== 'granted') {
+            if (status) status.textContent = 'Compass permission denied. Enable Motion & Orientation in iOS Settings or use the slider.';
+            return;
+          }
+        }
+        window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+        qiblaCompassActive = true;
+        if (btnText) btnText.textContent = 'Live Compass Active (Tap to Stop)';
+        if (status) status.textContent = 'Hold your phone flat. Move it in a figure-8 if the arrow feels inaccurate.';
+        renderQibla();
+      } catch (err) {
+        if (status) status.textContent = 'Live compass is unavailable on this browser — use the manual slider below.';
+      }
+    }
+
+    // =========================================================================
+    // 12. HIJRI CALENDAR (INTERACTIVE MONTHLY VIEW + ISLAMIC OBSERVANCES)
+    // =========================================================================
+    let hijriCalMonthOffset = 0;
+    let hijriSelectedISO = getTodayISO();
+
+    const ISLAMIC_EVENTS = {
+      '1-1': 'Islamic New Year (1 Muharram)',
+      '1-9': 'Tasu\'a (Recommended Fast)',
+      '1-10': 'Day of Ashura',
+      '3-12': 'Mawlid an-Nabi (Rabi\' al-Awwal)',
+      '7-27': 'Isra & Mi\'raj (27 Rajab)',
+      '8-15': 'Mid-Sha\'ban (15 Sha\'ban)',
+      '9-1': 'First Day of Ramadan',
+      '9-21': 'Odd Night — Seek Laylat al-Qadr',
+      '9-23': 'Odd Night — Seek Laylat al-Qadr',
+      '9-25': 'Odd Night — Seek Laylat al-Qadr',
+      '9-27': '27th Night of Ramadan (Laylat al-Qadr)',
+      '9-29': 'Odd Night — Seek Laylat al-Qadr',
+      '10-1': 'Eid al-Fitr',
+      '12-8': 'Day of Tarwiyah',
+      '12-9': 'Day of Arafah (Best Fast)',
+      '12-10': 'Eid al-Adha',
+      '12-11': 'Days of Tashriq',
+      '12-12': 'Days of Tashriq',
+      '12-13': 'Days of Tashriq'
+    };
+
+    function getHijriParts(dateObj) {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-u-ca-islamic', { day: 'numeric', month: 'numeric', year: 'numeric' });
+        const parts = fmt.formatToParts(dateObj);
+        const day = Number(parts.find((p) => p.type === 'day')?.value || 1);
+        const month = Number(parts.find((p) => p.type === 'month')?.value || 1);
+        const year = Number(parts.find((p) => p.type === 'year')?.value || 1448);
+        const mName = new Intl.DateTimeFormat('en-u-ca-islamic', { month: 'long' }).format(dateObj);
+        return { day, month, year, monthName: mName };
+      } catch (e) {
+        return { day: 1, month: 1, year: 1448, monthName: 'Muharram' };
+      }
+    }
+
+    function renderHijriCalendar() {
+      const todayISO = getTodayISO();
+      const base = new Date();
+      base.setDate(1);
+      base.setMonth(base.getMonth() + hijriCalMonthOffset);
+      const year = base.getFullYear();
+      const month = base.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const weekStart = Number(state.settings.weekStart) || 0;
+
+      const firstHijri = getHijriParts(new Date(year, month, 1));
+      const lastHijri = getHijriParts(new Date(year, month, daysInMonth));
+      const hijriSpan = firstHijri.month === lastHijri.month
+        ? `${firstHijri.monthName} ${firstHijri.year}`
+        : `${firstHijri.monthName} – ${lastHijri.monthName} ${lastHijri.year}`;
+      document.getElementById('hijri-cal-title').textContent = hijriSpan;
+      document.getElementById('hijri-cal-greg-subtitle').textContent = base.toLocaleDateString(getDict().locale || 'en-US', { month: 'long', year: 'numeric' });
+
+      const wdNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const orderedWd = [...wdNames.slice(weekStart), ...wdNames.slice(0, weekStart)];
+      document.getElementById('hijri-cal-weekdays').innerHTML = orderedWd.map((d) => `<div>${d}</div>`).join('');
+
+      const firstDayOffset = (new Date(year, month, 1).getDay() - weekStart + 7) % 7;
+      const cells = [];
+      for (let i = 0; i < firstDayOffset; i++) {
+        cells.push('<div></div>');
+      }
+
+      const monthEvents = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month, d);
+        const iso = dateToISO(dt);
+        const hp = getHijriParts(dt);
+        const evKey = `${hp.month}-${hp.day}`;
+        const evName = ISLAMIC_EVENTS[evKey] || '';
+        if (evName) monthEvents.push({ iso, day: d, hijriLabel: `${hp.day} ${hp.monthName}`, name: evName });
+
+        const isToday = iso === todayISO;
+        const isSel = iso === hijriSelectedISO;
+        cells.push(`
+          <button type="button" data-hijri-iso="${iso}"
+            class="hijri-cell rounded-xl border surface-subtle flex flex-col items-center justify-center p-1 relative ${
+              isToday ? 'hijri-cell-today' : isSel ? 'hijri-cell-selected' : 'border-soft'
+            }">
+            <span class="text-sm font-extrabold leading-none ${isToday ? 'text-white' : 'text-main'}">${hp.day}</span>
+            <span class="text-[9px] font-medium mt-0.5 ${isToday ? 'text-amber-200' : 'text-dim'}">${d}</span>
+            ${evName ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${isToday ? 'bg-amber-300' : 'bg-amber-500'}"></span>` : ''}
+          </button>
+        `);
+      }
+      document.getElementById('hijri-cal-grid').innerHTML = cells.join('');
+
+      // Selected day detail panel
+      const selCard = document.getElementById('hijri-selected-day-card');
+      if (hijriSelectedISO) {
+        const sDt = parseISOToLocalDate(hijriSelectedISO);
+        const sHp = getHijriParts(sDt);
+        const sEv = ISLAMIC_EVENTS[`${sHp.month}-${sHp.day}`] || '';
+        document.getElementById('hijri-sel-primary').textContent = `${sHp.day} ${sHp.monthName} ${sHp.year} AH`;
+        document.getElementById('hijri-sel-secondary').textContent = formatGregorian(hijriSelectedISO);
+        const evEl = document.getElementById('hijri-sel-event');
+        if (sEv) { evEl.textContent = sEv; evEl.classList.remove('hidden'); }
+        else evEl.classList.add('hidden');
+        const logBtn = document.getElementById('hijri-log-day-btn');
+        logBtn.classList.toggle('hidden', hijriSelectedISO > todayISO);
+        selCard.classList.remove('hidden');
+      } else {
+        selCard.classList.add('hidden');
+      }
+
+      // Observances list
+      const evListEl = document.getElementById('hijri-month-events');
+      if (monthEvents.length === 0) {
+        evListEl.innerHTML = `<p class="text-dim">${t('hijri_no_events')}</p>`;
+      } else {
+        evListEl.innerHTML = monthEvents.map((ev) => `
+          <div class="flex items-center justify-between gap-2 surface-subtle rounded-xl px-3 py-2">
+            <div>
+              <div class="font-bold text-main">${ev.name}</div>
+              <div class="text-[11px] text-dim">${ev.hijriLabel}</div>
+            </div>
+            <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">${parseISOToLocalDate(ev.iso).toLocaleDateString(getDict().locale || 'en-US', { month: 'short', day: 'numeric' })}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Wire up Header Settings, Quick Action Pills, Notifications, Qibla, & Hijri listeners
+    document.getElementById('header-settings-btn').addEventListener('click', () => {
+      state.activeTab = state.activeTab === 'settings' ? 'salah' : 'settings';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      render();
+    });
+    document.getElementById('hero-notif-toggle-btn').addEventListener('click', toggleMasterNotifications);
+    document.getElementById('quick-qibla-btn').addEventListener('click', () => { state.activeTab = 'qibla'; window.scrollTo({ top: 0, behavior: 'instant' }); render(); });
+    document.getElementById('quick-hijri-btn').addEventListener('click', () => { state.activeTab = 'hijri'; window.scrollTo({ top: 0, behavior: 'instant' }); render(); });
+    document.getElementById('quick-alerts-btn').addEventListener('click', toggleMasterNotifications);
+
+    document.getElementById('toggle-notif-master-btn').addEventListener('click', toggleMasterNotifications);
+    document.getElementById('notif-prayer-toggles').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-notif-prayer]');
+      if (!btn) return;
+      const cfg = ensureNotifConfig();
+      const pid = btn.dataset.notifPrayer;
+      cfg.prayers[pid] = !cfg.prayers[pid];
+      saveAll();
+      scheduleNativePrayerNotifications();
+      renderNotificationSettings();
+    });
+    document.getElementById('test-notif-btn').addEventListener('click', async () => {
+      await requestNotificationPermission();
+      sendPrayerAlert('Noor Prayer Reminder', 'This is a test alert — notifications will fire right when prayer starts.');
+      const st = document.getElementById('notif-status-text');
+      if (st) st.textContent = 'Test alert sent!';
+    });
+
+    document.getElementById('qibla-enable-compass-btn').addEventListener('click', enableLiveCompass);
+    document.getElementById('qibla-manual-slider').addEventListener('input', (e) => {
+      qiblaDeviceHeading = Number(e.target.value) || 0;
+      renderQibla();
+    });
+    document.getElementById('qibla-update-gps-btn').addEventListener('click', () => {
+      document.getElementById('use-gps-btn').click();
+    });
+
+    document.getElementById('hijri-prev-month-btn').addEventListener('click', () => { hijriCalMonthOffset -= 1; renderHijriCalendar(); });
+    document.getElementById('hijri-next-month-btn').addEventListener('click', () => { hijriCalMonthOffset += 1; renderHijriCalendar(); });
+    document.getElementById('hijri-today-btn').addEventListener('click', () => { hijriCalMonthOffset = 0; hijriSelectedISO = getTodayISO(); renderHijriCalendar(); });
+    document.getElementById('hijri-cal-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-hijri-iso]');
+      if (!btn) return;
+      hijriSelectedISO = btn.dataset.hijriIso;
+      renderHijriCalendar();
+    });
+    document.getElementById('hijri-log-day-btn').addEventListener('click', () => {
+      if (hijriSelectedISO <= getTodayISO()) {
+        state.selectedDate = hijriSelectedISO;
+        state.activeTab = 'salah';
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        refreshPrayerTimes();
+        render();
+      }
     });
 
     // Initial Render + Live Prayer Times + Countdown
