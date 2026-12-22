@@ -1,0 +1,23 @@
+name: NoorWidgetBuild
+options:
+  bundleIdPrefix: com.noor.ibadah
+targets:
+  NoorPrayerWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - NoorPrayerWidget.swift
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.noor.ibadah.widget
+        PRODUCT_NAME: NoorPrayerWidget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO

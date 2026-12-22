@@ -483,11 +483,13 @@
               </svg>
             </div>
             <div class="min-w-0 flex-1 text-[11px] leading-snug">
-              <div id="widget-hijri-date" class="font-bold text-amber-100 truncate flex items-center gap-1.5">
-                <span class="truncate">Hijri Date</span>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span id="widget-hijri-date" class="font-bold text-amber-100 truncate">Hijri Date</span>
+                <span class="text-amber-300/60">•</span>
+                <span id="widget-greg-date" class="font-semibold text-white/90 truncate">Gregorian Date</span>
               </div>
-              <div id="widget-location-full" class="text-emerald-100/90 truncate mt-0.5">
-                Doha, Qatar
+              <div id="widget-location-full" class="text-emerald-100/85 truncate mt-0.5 font-medium">
+                Location
               </div>
             </div>
           </div>
@@ -2369,6 +2371,31 @@
       if (fullLocEl) fullLocEl.textContent = `${loc.label || `${loc.city}, ${loc.country}`} · ${fiqhShort}`;
       const hijriWidEl = document.getElementById('widget-hijri-date');
       if (hijriWidEl) hijriWidEl.textContent = formatHijri(state.selectedDate);
+      const gregWidEl = document.getElementById('widget-greg-date');
+      if (gregWidEl) {
+        gregWidEl.textContent = parseISOToLocalDate(state.selectedDate).toLocaleDateString(
+          getDict().locale || 'en-US',
+          { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
+        );
+      }
+
+      // Sync exact selected location, Fiqh & prayer times to native iOS Widget if running in app
+      try {
+        const syncPayload = {
+          city: loc.city || 'Doha',
+          country: loc.country || 'Qatar',
+          label: loc.label || `${loc.city || 'Doha'}, ${loc.country || 'Qatar'}`,
+          method: Number(loc.method ?? 10),
+          school: Number(loc.school ?? 0),
+          fiqhLabel: fiqhShort,
+          hijriDate: formatHijri(state.selectedDate),
+          gregDate: parseISOToLocalDate(state.selectedDate).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+          timings: state.todayPrayerTimes || state.prayerTimes || null
+        };
+        if (window.webkit?.messageHandlers?.noorWidgetSync) {
+          window.webkit.messageHandlers.noorWidgetSync.postMessage(syncPayload);
+        }
+      } catch (e) { /* web browser ignores native bridge */ }
 
       // Notification indicator pills
       const notifOn = Boolean(state.settings.notifications?.enabled);
@@ -2377,7 +2404,7 @@
       const qAlertsLbl = document.getElementById('quick-alerts-label');
       if (qAlertsLbl) qAlertsLbl.textContent = notifOn ? t('alerts_on') : t('alerts_off');
 
-      // Populate 5-Prayer Horizontal Strip inside the Noor Widget
+      // Populate 5-Prayer Horizontal Strip inside the Noor Widget (clean tabular digits)
       const stripEl = document.getElementById('widget-prayer-strip');
       if (stripEl) {
         const todayIsoNow = getTodayISO();
@@ -2385,12 +2412,15 @@
         const nextPid = nextInf && !nextInf.isTomorrow ? nextInf.prayer.id : null;
         stripEl.innerHTML = PRAYERS.map((p) => {
           const tRaw = state.prayerTimes && state.prayerTimes[p.id] ? format24To12(state.prayerTimes[p.id]) : '--:--';
-          const shortT = tRaw.replace(' AM', 'a').replace(' PM', 'p');
+          const partsT = tRaw.split(' ');
+          const timeDigits = partsT[0] || '--:--';
+          const timePeriod = partsT[1] || '';
           const activeStrip = p.id === nextPid;
           return `
-            <div class="rounded-xl py-1.5 px-0.5 transition-all ${activeStrip ? 'widget-prayer-active' : ''}">
-              <div class="text-[10px] font-bold ${activeStrip ? 'text-amber-200' : 'text-emerald-100/90'} truncate">${tPrayer(p.id)}</div>
-              <div class="text-[10px] sm:text-[11px] font-extrabold ${activeStrip ? 'text-white' : 'text-white/85'} mt-0.5 whitespace-nowrap">${shortT}</div>
+            <div class="rounded-xl py-2 px-1 transition-all flex flex-col items-center justify-center ${activeStrip ? 'widget-prayer-active' : ''}">
+              <div class="text-[10px] font-semibold tracking-wide ${activeStrip ? 'text-amber-200' : 'text-emerald-100/85'} truncate max-w-full">${tPrayer(p.id)}</div>
+              <div class="text-[13px] font-bold tabular-nums leading-tight ${activeStrip ? 'text-white' : 'text-white/95'} mt-0.5">${timeDigits}</div>
+              <div class="text-[9px] font-semibold tracking-wider uppercase ${activeStrip ? 'text-amber-200/90' : 'text-emerald-200/70'} leading-none mt-0.5">${timePeriod}</div>
             </div>
           `;
         }).join('');

@@ -1,7 +1,7 @@
 {
   "name": "noor-ibadah-ios",
-  "version": "1.1.0",
-  "description": "Noor \u2014 Daily Ibadah, Live Prayer Widget, Qibla, Hijri Calendar & Adhan Alerts",
+  "version": "1.2.0",
+  "description": "Noor \u2014 Daily Ibadah with Native iOS WidgetKit Extension (Sideloadly Ready)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync ios"
